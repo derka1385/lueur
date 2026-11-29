@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fonctions — Lueur</title>
+<meta name="description" content="Tout ce que Lueur sait faire : la lampe, ⌘L, six néons, la bibliothèque, ⌘K, le fond sonore, la musique sur le rail, l'export.">
+<meta property="og:title" content="Fonctions de Lueur">
+<meta property="og:image" content="https://derka1385.github.io/lueur/img/og.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="./"><img src="img/icone.webp" alt="" width="24" height="24"><span>Lueur</span></a>
+  <a href="fonctions.html" aria-current="page">Fonctions</a>
+  <a href="manuel.html">Manuel</a>
+  <a class="get" href="telecharger.html">Télécharger</a>
+</nav>
+
+<main>
+  <header class="wrap page-hero">
+    <h1 class="title wide" data-type>Ce que Lueur sait faire, sans jamais le montrer.</h1>
+    <p class="lead" data-reveal>Rien n'est affiché tant que tu écris. Tout le reste attend derrière une touche, puis se referme avec Esc.</p>
+  </header>
+
+  <div class="wrap fsplit">
+    <nav class="fnav" aria-label="Sommaire">
+      <span class="dot" aria-hidden="true"></span>
+      <a href="#lampe">La lampe</a>
+      <a href="#lumiere">Trois lumières</a>
+      <a href="#neons">Six néons</a>
+      <a href="#bibliotheque">La bibliothèque</a>
+      <a href="#palette">La palette ⌘K</a>
+      <a href="#plan">Le plan</a>
+      <a href="#son">Le fond sonore</a>
+      <a href="#musique">Ta musique</a>
+      <a href="#export">L'export</a>
+      <a href="#donnees">Tes devoirs</a>
+    </nav>
+
+    <div>
+      <section class="feature" id="lampe">
+        <h2 data-reveal>La lampe suit ta main.</h2>
+        <p class="lead" data-reveal>La ligne que tu écris reste posée sur un rail, aux deux tiers de l'écran. Sous le curseur, une petite lampe projette un cône de lumière froide sur les lignes du dessus. Tout le reste est dans le noir.</p>
+        <ul data-reveal>
+          <li><b>Collée au curseur</b> quand tu tapes, sans retard.</li>
+          <li><b>Un retour chariot</b> à chaque ligne : le texte remonte et la lampe repart à gauche, sur la même courbe.</li>
+          <li><b>Un clic ne fait pas sauter la page</b> : elle rejoint la lampe dès que tu recommences à taper.</li>
+          <li>Les boutons de la fenêtre disparaissent pendant que tu écris, et reviennent au moindre mouvement de souris.</li>
+        </ul>
+        <div class="shot" data-zoom><img src="img/01-lampe.webp" alt="Lueur en mode lampe : seule la ligne en cours est éclairée." width="1600" height="1000" loading="lazy"></div>
+      </section>
+
+      <section class="feature" id="lumiere">
+        <h2 data-reveal>Trois lumières, une touche.</h2>
+        <p class="lead" data-reveal><b>⌘L</b> agrandit la lampe : le cône grandit et le noir s'éclaircit juste assez pour deviner tout le devoir. Encore <b>⌘L</b> : plein jour, pour relire. Une troisième fois : retour à la lampe.</p>
+        <div class="seg" role="group" aria-label="Niveau de lumière" data-seg="#lumiere-shot" data-reveal>
+          <button type="button" aria-pressed="true">Lampe</button>
+          <button type="button" aria-pressed="false">Grande lampe</button>
+          <button type="button" aria-pressed="false">Plein jour</button>
+        </div>
+        <div class="shot" id="lumiere-shot" data-zoom>
+          <img class="layer" data-on="true" src="img/01-lampe.webp" alt="Mode lampe." width="1600" height="1000" loading="lazy">
+          <img class="layer" data-on="false" src="img/02-grande-lampe.webp" alt="Grande lampe : tout le devoir se devine." width="1600" height="1000" loading="lazy">
+          <img class="layer" data-on="false" src="img/03-plein-jour-plan.webp" alt="Plein jour, avec le plan." width="1600" height="1000" loading="lazy">
+        </div>
+      </section>
+
+      <section class="feature" id="neons">
+        <h2 data-reveal>Six néons, et rien d'autre à l'écran.</h2>
+        <p class="lead" data-reveal>Sélectionne un passage, puis <b>clic à deux doigts</b> ou <b>double-clic</b> : une petite barre apparaît au-dessus. Gras, italique, et six néons qui restent allumés dans le noir, même loin de la lampe. Le même néon une deuxième fois l'éteint ; un autre le recolore. Aucun signe de balisage n'apparaît jamais dans ton texte.</p>
+        <div class="neondemo" data-reveal>
+          <div class="bar" role="toolbar" aria-label="Barre de mise en forme (démo)">
+            <button type="button" data-fmt="bold" aria-pressed="false" aria-label="Gras">G</button>
+            <button type="button" data-fmt="ital" aria-pressed="false" aria-label="Italique" style="font-weight:400;font-style:italic">I</button>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" data-neon="bleu" aria-label="Néon bleu"><span class="dot" style="--c:var(--n-bleu)"></span></button>
+            <button type="button" data-neon="rouge" aria-label="Néon rouge"><span class="dot" style="--c:var(--n-rouge)"></span></button>
+            <button type="button" data-neon="orange" aria-label="Néon orange"><span class="dot" style="--c:var(--n-orange)"></span></button>
+            <button type="button" data-neon="jaune" aria-label="Néon jaune"><span class="dot" style="--c:var(--n-jaune)"></span></button>
+            <button type="button" data-neon="vert" aria-label="Néon vert"><span class="dot" style="--c:var(--n-vert)"></span></button>
+            <button type="button" data-neon="magenta" aria-label="Néon magenta"><span class="dot" style="--c:var(--n-magenta)"></span></button>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" data-neon="off" aria-label="Retirer le surlignage"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 2.5 13.5 6.5 7 13H4L2.5 11.5Z" stroke-linejoin="round"/><path d="M6 6l4 4M7 13h7" stroke-linecap="round"/></svg></button>
+          </div>
+          <p class="sentence">Bergson distingue la mémoire-habitude, qui répète un geste appris, et <span class="hl c-rouge">la mémoire pure, qui garde chaque moment</span> dans ce qu'il a d'unique.</p>
+        </div>
+        <p class="note">Essaie la barre : elle marche comme dans l'app. <b>⌘⇧H</b> surligne directement en bleu.</p>
+      </section>
+
+      <section class="feature" id="bibliotheque">
+        <h2 data-reveal>Une bibliothèque, rangée par matière.</h2>
+        <p class="lead" data-reveal><b>⌘B</b> ouvre la bibliothèque. Elle pousse la page au lieu de la recouvrir, et la colonne de texte se recentre à côté.</p>
+        <ul data-reveal>
+          <li><b>Une section par matière</b>, repliable ; <b>⌘⇧N</b> en crée une, un double-clic la renomme.</li>
+          <li><b>Brouillons</b> pour ce qui n'a pas encore de matière.</li>
+          <li>Clic droit sur un devoir : <b>le déplacer</b> ou <b>le mettre à la corbeille</b>. Rien n'est effacé sans confirmation.</li>
+          <li>Le titre d'un devoir, c'est sa première ligne, comme dans Notion.</li>
+        </ul>
+        <div class="shot" data-zoom><img src="img/04-bibliotheque.webp" alt="La bibliothèque : Philosophie, Histoire, Littérature et leurs devoirs." width="1600" height="1000" loading="lazy"></div>
+      </section>
+
+      <section class="feature" id="palette">
+        <h2 data-reveal>⌘K : tout chercher, tout faire.</h2>
+        <p class="lead" data-reveal>Une seule fenêtre pour retrouver un devoir par son titre ou par n'importe quel mot de son texte, et pour lancer chaque commande : nouveau devoir, néons, lumière, export, fond sonore. Elle s'ouvre et se ferme sans animation : elle sert trop souvent pour faire attendre.</p>
+        <div class="shot" data-zoom><img src="img/05-palette.webp" alt="La palette ⌘K filtrée sur « né »." width="1600" height="1000" loading="lazy"></div>
+      </section>
+
+      <section class="feature" id="plan">
+        <h2 data-reveal>Le plan du devoir.</h2>
+        <p class="lead" data-reveal><b>⌘⇧L</b> ouvre le plan à droite : tes titres et sous-titres, puis chaque passage surligné, dans sa couleur. Un clic t'y emmène. Pour un titre, tape <b>#</b> puis espace en début de ligne, <b>##</b> pour un sous-titre.</p>
+        <div class="shot" data-zoom><img src="img/03-plein-jour-plan.webp" alt="Le plan : titres et surlignages, à droite du devoir." width="1600" height="1000" loading="lazy"></div>
+      </section>
+
+      <section class="feature" id="son">
+        <h2 data-reveal>Un fond sonore, généré en direct.</h2>
+        <p class="lead" data-reveal>Rien n'est enregistré, rien ne boucle : le son est calculé pendant que tu écris. <b>⌘⇧B</b> le lance, <b>⌥⌘=</b> et <b>⌥⌘−</b> règlent le volume.</p>
+        <ul data-reveal>
+          <li><b>Pluie</b> : une averse calme, des gouttes au hasard, des rafales lentes.</li>
+          <li><b>Blanc doux</b> : un bruit blanc adouci, comme un souffle.</li>
+          <li><b>Brun</b> : grave et continu.</li>
+          <li><b>Houle</b> : des vagues lentes, toutes les dix secondes.</li>
+        </ul>
+        <div class="listen" role="group" aria-label="Écouter les ambiances" data-reveal>
+          <button type="button" data-noise="1" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>pluie</button>
+          <button type="button" data-noise="3" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>blanc doux</button>
+          <button type="button" data-noise="0" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>brun</button>
+          <button type="button" data-noise="2" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>houle</button>
+        </div>
+      </section>
+
+      <section class="feature" id="musique">
+        <h2 data-reveal>Ta musique, sur le rail.</h2>
+        <p class="lead" data-reveal>Quand Spotify ou Musique joue, Lueur le sait sans rien demander. Le titre se tape lettre par lettre en bas à droite ; un petit anneau avance sur le rail au rythme du morceau. Au survol, précédent, pause et suivant. <b>Le bruit de fond reste, mais descend</b> pendant le morceau, et remonte à la pause.</p>
+        <div class="scope" data-reveal style="margin-bottom:40px" aria-label="Le morceau en cours avance sur le rail">
+          <canvas aria-hidden="true"></canvas>
+          <div class="r"></div><div class="played"></div><div class="ring"></div>
+          <div class="left">412 mots · pluie</div>
+          <div class="now"><svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M3 9.2V1.5L8 .5v7" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="2" cy="9.3" r="1.6" fill="currentColor"/><circle cx="7" cy="7.6" r="1.6" fill="currentColor"/></svg><span class="song" data-title="Clair de lune — Claude Debussy"></span></div>
+        </div>
+        <div class="prefs" data-reveal aria-label="Réglages de Lueur (illustration)">
+          <h4>Fond sonore</h4>
+          <div class="grp">
+            <div class="row"><span>Bruit de fond</span><span class="switch" aria-hidden="true"></span></div>
+            <div class="row"><span>Ambiance</span><span style="color:var(--sourd)">Pluie</span></div>
+            <div class="row"><span>Volume</span><span class="slider" style="--v:55%" aria-hidden="true"></span></div>
+          </div>
+          <h4>Musique</h4>
+          <div class="grp">
+            <div class="row"><span>Baisser le bruit quand de la musique joue</span><span class="switch" aria-hidden="true"></span></div>
+            <div class="row"><span>Pendant la musique</span><span class="slider" style="--v:35%" aria-hidden="true"></span><span style="color:var(--sourd)">35 %</span></div>
+          </div>
+        </div>
+        <p class="note">Réglages de Lueur, <b>⌘,</b>.</p>
+      </section>
+
+      <section class="feature" id="export">
+        <h2 data-reveal>Prêt à rendre.</h2>
+        <p class="lead" data-reveal><b>⌘E</b> exporte le devoir. Le PDF sort en A4, marges de 2,5 cm, comme un manuscrit dactylographié ; les surlignages deviennent des pastels discrets.</p>
+        <div class="formats" data-reveal style="margin-bottom:40px"><span><b>PDF</b> A4, prêt à rendre</span><span><b>Word</b> .docx modifiable</span><span><b>Markdown</b> pour Notion, Obsidian</span><span><b>Texte</b> brut</span></div>
+        <div class="sheet" data-reveal aria-label="Aperçu d'un devoir exporté en PDF">
+          <h3>La mémoire chez Bergson</h3>
+          <h4>II. Deux mémoires</h4>
+          <p>Bergson distingue la mémoire-habitude, qui répète un geste appris, et <mark>la mémoire pure</mark>, qui garde chaque moment dans ce qu'il a d'unique.</p>
+          <p>Quand j'écris ce devoir, je ne fais pas que juxtaposer des idées : je les <b>tisse</b> ensemble. <mark class="v">Le passé ne s'efface pas, il se prolonge.</mark></p>
+        </div>
+      </section>
+
+      <section class="feature" id="donnees">
+        <h2 data-reveal>Tes devoirs restent chez toi.</h2>
+        <p class="lead" data-reveal>Pas de compte, pas de réseau. Tout est enregistré en continu sur ton Mac, avec une copie de secours à chaque lancement. Le texte est stocké en Markdown léger : tu peux toujours le relire sans Lueur.</p>
+        <ul data-reveal>
+          <li>Dans <code>~/Library/Application Support/Lueur/</code>.</li>
+          <li>Un fichier illisible n'est jamais écrasé : il est mis de côté.</li>
+          <li>Le détail du format est dans le <a href="manuel.html#format">manuel</a>.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="final" aria-label="Télécharger">
+    <div class="wrap">
+      <div class="lampe" aria-hidden="true"><i></i><i></i><b></b></div>
+      <h2 class="title" data-reveal>Assez lu. Éteins la lumière.</h2>
+      <div class="ctas" data-reveal>
+        <a class="btn lamp" href="Lueur.zip" download>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Télécharger Lueur
+        </a>
+        <a class="btn ghost" href="manuel.html">Lire le manuel</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Lueur — une seule ligne éclairée.</span>
+    <nav aria-label="Pied de page"><a href="./">Accueil</a><a href="manuel.html">Manuel</a><a href="telecharger.html">Télécharger</a><a href="https://github.com/derka1385/lueur">Code</a></nav>
+  </div>
+</footer>
+</body>
+</html>
