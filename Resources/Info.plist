@@ -16,6 +16,7 @@
     <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSSupportsAutomaticTermination</key><false/>
+    <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
     <key>NSAppleEventsUsageDescription</key><string>Lueur peut mettre en pause ou changer le morceau dans Spotify ou Musique quand tu le lui demandes.</string>
 </dict>
 </plist>

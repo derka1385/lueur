@@ -7,6 +7,8 @@ enum Ink {
     static let paper = NSColor(srgbRed: 0.90, green: 0.91, blue: 0.93, alpha: 1)
     static let lit = NSColor(srgbRed: 0.98, green: 0.985, blue: 1, alpha: 1)
     static let lamp = NSColor(srgbRed: 0.69, green: 0.78, blue: 0.96, alpha: 1)
+    /// The only warning colour: spelling suggestions, unsaved work.
+    static let ember = NSColor(srgbRed: 0.93, green: 0.58, blue: 0.50, alpha: 1)
 
     static func font(size: CGFloat = size, bold: Bool = false, italic: Bool = false) -> NSFont {
         let name = switch (bold, italic) {
@@ -196,11 +198,19 @@ enum Markup {
             ts.enumerateAttribute(.lueurHeading, in: p) { v, _, stop in
                 if let v = v as? Int { level = v; stop.pointee = true }
             }
-            if let level { ts.addAttribute(.lueurHeading, value: level, range: p) } else { ts.removeAttribute(.lueurHeading, range: p) }
+            // Touch only what differs: every attribute change widens the edited range, and AppKit then
+            // drops the caret at its end — typing mid-paragraph would jump to the next one.
+            ts.enumerateAttribute(.lueurHeading, in: p) { v, r, _ in
+                if let level, v as? Int != level { ts.addAttribute(.lueurHeading, value: level, range: r) }
+                if level == nil, v != nil { ts.removeAttribute(.lueurHeading, range: r) }
+            }
         }
         ts.enumerateAttributes(in: para) { attrs, r, _ in
             let semantic = attrs.filter { NSAttributedString.Key.semantic.contains($0.key) }
-            ts.addAttributes(display(for: semantic), range: r)
+            let wanted = display(for: semantic)
+            if wanted.contains(where: { k, v in !((attrs[k] as AnyObject?)?.isEqual(v) ?? false) }) {
+                ts.addAttributes(wanted, range: r)
+            }
         }
     }
 
@@ -296,6 +306,14 @@ enum Markup {
         precondition(out == "un =={r}mot==  **ici**\n**sui**te", "edges: \(out)")
         precondition(parse(out).string == edges.string, "edges parse back")
 
+        // Spelling: the model's answer becomes word-level suggestions; a rewrite is refused.
+        let one = Proofreader.suggestions(original: "Les élèves on rendu leur devoir.", corrected: "Les élèves ont rendu leur devoir.", base: 10)!
+        precondition(one.count == 1 && one[0].original == "on" && one[0].replacement == "ont" && one[0].range == NSRange(location: 21, length: 2), "suggestion")
+        let split = Proofreader.suggestions(original: "Il ya une raison et le progrès technique a t-il un sens ?", corrected: "Il y a une raison et le progrès technique a-t-il un sens ?", base: 0)!
+        precondition(split.map(\.replacement) == ["y a", "a-t-il"], "split \(split.map(\.replacement))")
+        precondition(Proofreader.suggestions(original: "Le chat dort sur le canapé du salon.", corrected: "Un félin sommeille sur un sofa dans la pièce.", base: 0) == nil, "rewrite refused")
+        precondition(Proofreader.known("quatre") && Proofreader.known("C'est") && !Proofreader.known("quarés"), "invented words dropped")
+        precondition(Proofreader.sentences(in: "Une phrase finie. Et une autre ici ! Puis celle qu'on écrit").map(\.0) == ["Une phrase finie.", "Et une autre ici !"], "sentences")
         // Every background noise stays in range (no clipping) and audible.
         for kind in NoiseKind.allCases {
             var c = Channel(seed: 0x9E37_79B9)

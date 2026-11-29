@@ -16,6 +16,9 @@ struct RootView: View {
                 if let p = state.marker {
                     SelectionBar(state: state).position(p)
                 }
+                if let fix = state.fix {
+                    FixCardView(state: state, fix: fix).position(fix.anchor)
+                }
             }
             .padding(.leading, state.library ? LibraryPanel.width : 0)
             .padding(.trailing, state.plan ? Outline.width : 0)
@@ -71,6 +74,13 @@ struct Footer: View {
             Handle { state.showPalette() }
             HStack(spacing: 14) {
                 NowPlaying(music: state.music)
+                if state.faults > 0 {
+                    Button { state.proofing?.openNextSuggestion() } label: {
+                        Text("\(state.faults) à corriger").foregroundStyle(Color.ember.opacity(0.85))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Ouvrir la faute suivante")
+                }
                 if state.store.saveFailed {
                     Text("non enregistré").foregroundStyle(Color.ember)
                 } else if state.noise.on {
@@ -555,6 +565,7 @@ struct HelpCard: View {
         ("⌥⌘B  ⌘I", "gras, italique"),
         ("⌥⌘1  ⌥⌘2", "titre, sous-titre"),
         ("⌘F", "chercher dans le devoir"),
+        ("⌥⌘R", "relire l'orthographe du devoir"),
         ("⌘⇧B", "bruit de fond"),
         ("⌥⌘=  ⌥⌘−", "plus fort, moins fort"),
         ("⌘E", "exporter"),
@@ -636,6 +647,38 @@ struct BarButton<Label: View>: View {
         .onHover { hover = $0 }
         .help(help)
         .accessibilityLabel(help)
+    }
+}
+
+// MARK: Spelling suggestion card
+
+/// Under a word with a dotted ember underline: what the model proposes, accept (Return) or ignore (Esc).
+struct FixCardView: View {
+    let state: AppState
+    let fix: FixCard
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(fix.suggestion.original)
+                .strikethrough(true, color: Color.ember.opacity(0.7))
+                .foregroundStyle(.white.opacity(0.45))
+            Image(systemName: "arrow.right").font(.system(size: 10)).foregroundStyle(.white.opacity(0.35))
+            Text(fix.suggestion.replacement).foregroundStyle(Color.paper)
+            Rectangle().fill(Color.hairline).frame(width: 1, height: 18)
+            Button("Corriger") { state.proofing?.accept(fix.suggestion) }
+                .buttonStyle(.plain).foregroundStyle(Color.lampHi)
+                .help("Entrée")
+            Button("Ignorer") { state.proofing?.ignore(fix.suggestion) }
+                .buttonStyle(.plain).foregroundStyle(.white.opacity(0.45))
+                .help("Esc")
+        }
+        .font(.type(13.5))
+        .lineLimit(1)
+        .padding(.horizontal, 14).padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color(red: 0.05, green: 0.055, blue: 0.065)))
+        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.1)))
+        .shadow(color: .black.opacity(0.7), radius: 18, y: 8)
+        .fixedSize()
     }
 }
 

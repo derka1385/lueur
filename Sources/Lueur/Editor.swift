@@ -8,6 +8,10 @@ final class PaperTextView: NSTextView {
     var onEscape: (() -> Bool)?
     /// Asks for the formatting bar over the current selection.
     var onSelectionBar: (() -> Void)?
+    /// A plain click put the caret here (used to open a spelling suggestion under the word).
+    var onCaretClick: ((Int) -> Void)?
+    /// Return while a spelling suggestion is open accepts it; returns true when handled.
+    var onReturn: (() -> Bool)?
 
     /// Two-finger click (or ctrl-click) on a selection opens the formatting bar instead of the menu.
     override func menu(for event: NSEvent) -> NSMenu? {
@@ -17,9 +21,15 @@ final class PaperTextView: NSTextView {
     }
 
     /// Double-click selects a word, as usual, and offers the bar for it.
+    private var firstClick: Int?
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event) // tracks until mouse up
+        // The first click already carried the page, so the second lands elsewhere: select the word clicked first.
+        if event.clickCount == 2, let first = firstClick {
+            setSelectedRange(selectionRange(forProposedRange: NSRange(location: first, length: 0), granularity: .selectByWord))
+        }
         if event.clickCount >= 2, selectedRange().length > 0 { onSelectionBar?() }
+        else if event.clickCount == 1, selectedRange().length == 0 { firstClick = selectedRange().location; onCaretClick?(selectedRange().location) }
     }
 
     override func scrollRangeToVisible(_ range: NSRange) {
@@ -28,13 +38,31 @@ final class PaperTextView: NSTextView {
 
     override func keyDown(with event: NSEvent) {
         NSCursor.setHiddenUntilMouseMoves(true)
+        if event.keyCode == 36, event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty, onReturn?() == true { return }
         onKey?()
         super.keyDown(with: event)
     }
 
+    /// Replaces a range as one undoable edit (used to accept a spelling suggestion).
+    func replace(_ range: NSRange, with text: String) {
+        guard let ts = textStorage, NSMaxRange(range) <= ts.length, shouldChangeText(in: range, replacementString: text) else { return }
+        ts.replaceCharacters(in: range, with: text)
+        didChangeText()
+        setSelectedRange(NSRange(location: range.location + (text as NSString).length, length: 0))
+    }
+
     /// A short typewriter caret on the glyph band, not the full 34pt line fragment.
     override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
-        let r = NSRect(x: rect.minX, y: rect.maxY - 24, width: rect.width, height: 20) // AppKit only erases its own width
+        // Sit on the actual baseline: line height multiple and paragraph spacing make the fragment taller than the glyphs.
+        var r = NSRect(x: rect.minX, y: rect.maxY - 24, width: rect.width, height: 20) // AppKit only erases its own width
+        let s = string as NSString, loc = min(selectedRange().location, s.length)
+        if let lm = layoutManager, s.length > 0, !(loc == s.length && s.character(at: loc - 1) == 0x0A) {
+            let g = lm.glyphIndexForCharacter(at: loc == s.length ? loc - 1 : loc)
+            let line = lm.lineFragmentRect(forGlyphAt: g, effectiveRange: nil)
+            let baseline = line.minY + lm.location(forGlyphAt: g).y + textContainerOrigin.y
+            let font = (typingAttributes[.font] as? NSFont) ?? Ink.font()
+            r = NSRect(x: rect.minX, y: (baseline - font.ascender).rounded(), width: rect.width, height: (font.ascender - font.descender).rounded())
+        }
         super.drawInsertionPoint(in: r, color: color, turnedOn: flag)
     }
 
@@ -241,8 +269,11 @@ struct Editor: NSViewRepresentable {
         tv.onKey = { [weak state] in if state?.typing == false { state?.typing = true } }
         tv.onEscape = { [weak state] in state?.closeOverlays() ?? false }
         tv.onSelectionBar = { [weak c] in c?.showSelectionBar() }
+        tv.onCaretClick = { [weak c] at in c?.openSuggestion(at: at); c?.carryClick(at: at) }
+        tv.onReturn = { [weak c] in c?.acceptOpenSuggestion() ?? false }
         c.attach(sv, tv)
         state.editor = tv
+        state.proofing = c
         return sv
     }
 
@@ -271,6 +302,143 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
 
     init(state: AppState) { self.state = state }
 
+    // MARK: Spelling suggestions (dotted ember underline; nothing changes until you accept)
+
+    private(set) var suggestions: [Suggestion] = [] { didSet { state.faults = suggestions.count } }
+    private var ignored: Set<String> = []
+    private var proofTask: Task<Void, Never>?
+
+    /// After a pause in typing, reads the finished sentences of the paragraph under the caret.
+    func scheduleProof() {
+        proofTask?.cancel()
+        guard state.proof.enabled, let tv = text else { return }
+        let caret = tv.selectedRange().location
+        proofTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(1200))
+            guard !Task.isCancelled, let self, let tv = self.text else { return }
+            let s = tv.string as NSString
+            await self.proofread(paragraph: s.paragraphRange(for: NSRange(location: min(caret, s.length), length: 0)))
+        }
+    }
+
+    /// The whole document, paragraph by paragraph (palette: « Relire tout le devoir »).
+    func proofreadAll() {
+        proofTask?.cancel()
+        proofTask = Task { [weak self] in
+            guard let self, let tv = self.text else { return }
+            var location = 0
+            while !Task.isCancelled {
+                let s = tv.string as NSString
+                guard location < s.length else { break }
+                let para = s.paragraphRange(for: NSRange(location: location, length: 0))
+                await self.proofread(paragraph: para)
+                location = NSMaxRange(para)
+            }
+        }
+    }
+
+    private func proofread(paragraph: NSRange) async {
+        guard let tv = text else { return }
+        let text = (tv.string as NSString).substring(with: paragraph)
+        var found: [Suggestion] = []
+        for (sentence, r) in Proofreader.sentences(in: text) {
+            guard let fixed = await state.proof.correct(sentence), fixed != sentence,
+                  let list = Proofreader.suggestions(original: sentence, corrected: fixed, base: paragraph.location + r.location)
+            else { continue }
+            found += list.filter { Proofreader.known($0.replacement) && !ignored.contains($0.original + "→" + $0.replacement) }
+        }
+        // The text may have moved on while the model was answering: keep only what still matches.
+        let now = tv.string as NSString
+        found = found.filter { NSMaxRange($0.range) <= now.length && now.substring(with: $0.range) == $0.original }
+        suggestions = suggestions.filter { NSIntersectionRange($0.range, paragraph).length == 0 } + found
+        mark()
+    }
+
+    /// Shows suggestions as a dotted ember underline (temporary attributes: never saved, never undone).
+    private func mark() {
+        guard let tv = text, let lm = tv.layoutManager else { return }
+        let all = NSRange(location: 0, length: (tv.string as NSString).length)
+        lm.removeTemporaryAttribute(.underlineStyle, forCharacterRange: all)
+        lm.removeTemporaryAttribute(.underlineColor, forCharacterRange: all)
+        for s in suggestions where NSMaxRange(s.range) <= all.length {
+            lm.addTemporaryAttributes([.underlineStyle: NSUnderlineStyle.single.rawValue | NSUnderlineStyle.patternDot.rawValue,
+                                       .underlineColor: Ink.ember], forCharacterRange: s.range)
+        }
+    }
+
+    /// Edits move suggestions after them and drop the ones they touch.
+    private func shiftSuggestions(edited: NSRange, delta: Int) {
+        guard !suggestions.isEmpty else { return }
+        let oldEnd = NSMaxRange(edited) - delta
+        suggestions = suggestions.compactMap { s in
+            if NSMaxRange(s.range) <= edited.location { return s }
+            if s.range.location >= oldEnd { var t = s; t.range.location += delta; return t }
+            return nil
+        }
+        Task { @MainActor [weak self] in self?.mark() }
+    }
+
+    func openSuggestion(at location: Int) {
+        guard let s = suggestions.first(where: { NSLocationInRange(location, $0.range) || NSMaxRange($0.range) == location })
+        else { state.fix = nil; return }
+        showFix(s)
+    }
+
+    /// The next suggestion after the caret (footer, palette), scrolled into view and opened.
+    func openNextSuggestion() {
+        guard let tv = text, !suggestions.isEmpty else { return }
+        let caret = tv.selectedRange().location
+        let s = suggestions.sorted { $0.range.location < $1.range.location }.first { $0.range.location >= caret }
+            ?? suggestions.min { $0.range.location < $1.range.location }!
+        tv.setSelectedRange(NSRange(location: s.range.location, length: 0))
+        tv.window?.makeFirstResponder(tv)
+        holdPage = false
+        recenter(animated: true)
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(260))
+            self?.showFix(s)
+        }
+    }
+
+    private func showFix(_ s: Suggestion) {
+        guard let tv = text, let sv = scroll, let lm = tv.layoutManager, let tc = tv.textContainer else { return }
+        let glyphs = lm.glyphRange(forCharacterRange: s.range, actualCharacterRange: nil)
+        let r = lm.boundingRect(forGlyphRange: glyphs, in: tc)
+        let line = lm.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
+        let o = tv.textContainerOrigin, clip = sv.contentView.bounds
+        state.fix = FixCard(anchor: CGPoint(x: min(max(r.midX + o.x, 170), clip.width - 170),
+                                            y: line.maxY + o.y - clip.minY + 26),
+                            suggestion: s)
+    }
+
+    func accept(_ s: Suggestion) {
+        state.fix = nil
+        guard let tv = text, NSMaxRange(s.range) <= (tv.string as NSString).length,
+              (tv.string as NSString).substring(with: s.range) == s.original else { return }
+        suggestions.removeAll { $0.id == s.id }
+        tv.replace(s.range, with: s.replacement)
+        tv.window?.makeFirstResponder(tv)
+    }
+
+    func acceptOpenSuggestion() -> Bool {
+        guard let s = state.fix?.suggestion else { return false }
+        accept(s)
+        return true
+    }
+
+    func ignore(_ s: Suggestion) {
+        state.fix = nil
+        ignored.insert(s.original + "→" + s.replacement)
+        suggestions.removeAll { $0.id == s.id }
+        mark()
+        if let t = text { t.window?.makeFirstResponder(t) }
+    }
+
+    /// Accepts every suggestion, back to front so ranges stay valid (one undo step each).
+    func acceptAll() {
+        for s in suggestions.sorted(by: { $0.range.location > $1.range.location }) { accept(s) }
+    }
+
     func attach(_ sv: NSScrollView, _ tv: PaperTextView) {
         scroll = sv
         text = tv
@@ -296,8 +464,13 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
         loading = true
         tv.textStorage?.setAttributedString(content)
         loading = false
-        tv.setSelectedRange(NSRange(location: content.length, length: 0))
+        // Back where you left it: the view can be rebuilt while you type, and that must not move you.
+        let at = id.flatMap { state.carets[$0] } ?? content.length
+        tv.setSelectedRange(NSRange(location: min(at, content.length), length: 0))
         tv.plainTyping()
+        proofTask?.cancel()
+        suggestions = []
+        state.fix = nil
         holdPage = false
         tv.undoManager?.removeAllActions()
         layoutChanged()
@@ -434,11 +607,21 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
         if newParagraph { newParagraph = false; tv.plainTyping() }
         holdPage = false
         scheduleRecenter(animated: true)
+        scheduleProof()
+    }
+
+    /// A click carries the clicked line to the rail and the lamp under the caret, like typing does.
+    func carryClick(at: Int) {
+        holdPage = false
+        recenter(animated: true)
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
         guard !loading else { return }
+        if let id = docID, let at = text?.selectedRange().location { state.carets[id] = at }
         if state.marker != nil, text?.selectedRange() != barRange { state.marker = nil; barRange = nil }
+        if let fix = state.fix, let at = text?.selectedRange().location,
+           !(NSLocationInRange(at, fix.suggestion.range) || NSMaxRange(fix.suggestion.range) == at) { state.fix = nil }
         let mouse: Set<NSEvent.EventType> = [.leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .otherMouseDown]
         holdPage = NSApp.currentEvent.map { mouse.contains($0.type) } ?? false
         scheduleRecenter(animated: true)
@@ -450,5 +633,6 @@ extension EditorCoordinator: @preconcurrency NSTextStorageDelegate {
     func textStorage(_ textStorage: NSTextStorage, willProcessEditing editedMask: NSTextStorageEditActions, range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters) else { return }
         Markup.style(textStorage, range: editedRange)
+        if !loading { shiftSuggestions(edited: editedRange, delta: delta) }
     }
 }

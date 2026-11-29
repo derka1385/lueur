@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var noise: Noise
     @Bindable var music: Music
+    @Bindable var proof: Proofreader
 
     var body: some View {
         Form {
@@ -19,6 +20,23 @@ struct SettingsView: View {
             } header: {
                 Text("Fond sonore").font(.type(12, bold: true))
             }
+
+            Section {
+                Toggle("Relire l'orthographe pendant que j'écris", isOn: $proof.enabled)
+                LabeledContent("Modèle") {
+                    HStack {
+                        Text(proof.available == true ? "\(proof.model), sur ton Mac" : proof.available == false ? "introuvable" : "…")
+                            .foregroundStyle(proof.available == false ? Color.ember : .secondary)
+                        Button("Vérifier") { Task { await proof.refresh() } }
+                    }
+                }
+            } header: {
+                Text("Relecture").font(.type(12, bold: true))
+            } footer: {
+                Text("Un petit modèle d'orthographe tourne dans Ollama, sur ton Mac. Il relit chaque phrase terminée ; les mots à corriger sont soulignés en pointillés, et rien ne change sans ton accord.")
+                    .font(.type(11)).foregroundStyle(.secondary)
+            }
+            .task { await proof.refresh() }
 
             Section {
                 Toggle("Baisser le bruit quand de la musique joue", isOn: $noise.duckWithMusic)

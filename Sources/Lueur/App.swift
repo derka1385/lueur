@@ -23,7 +23,7 @@ struct LueurApp: App {
         .commands { LueurCommands(state: state) }
 
         Settings {
-            SettingsView(noise: state.noise, music: state.music)
+            SettingsView(noise: state.noise, music: state.music, proof: state.proof)
                 .preferredColorScheme(.dark)
         }
     }
@@ -39,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let light = Light()
     let noise = Noise()
     let music = Music()
+    let proof = Proofreader()
 
     init() {
         // The noise steps back while your music plays (Réglages › Fond sonore).
@@ -52,13 +53,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var plan = false
     /// Where the formatting bar floats (editor coordinates), nil when closed.
     var marker: CGPoint?
+    /// The open spelling suggestion card, and how many suggestions wait in the document.
+    var fix: FixCard?
+    var faults = 0
     var help = false
     var spellcheck = false
     var renaming: UUID?
     var collapsed: Set<UUID> = []
     var typing = false { didSet { if typing != oldValue { fadeWindowButtons() } } }
 
+    /// Caret position per document, so reloading a document never throws you to its end.
+    @ObservationIgnored var carets: [UUID: Int] = [:]
     @ObservationIgnored weak var editor: PaperTextView?
+    @ObservationIgnored weak var proofing: EditorCoordinator?
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored private var monitor: Any?
 
@@ -118,7 +125,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Esc: close the top-most thing. Returns false when nothing was open.
     @discardableResult func closeOverlays() -> Bool {
-        if marker != nil { marker = nil }
+        if fix != nil { fix = nil }
+        else if marker != nil { marker = nil }
         else if palette { closePalette() }
         else if help { help = false }
         else if renaming != nil { renaming = nil; focusEditor() }
@@ -204,6 +212,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 PaletteItem(id: "music-prev", icon: "backward", title: "Morceau précédent") { [unowned self] in music.send("previous track") },
             ]
         }
+        commands.append(PaletteItem(id: "proof-all", icon: "text.magnifyingglass", title: "Relire tout le devoir",
+                                    detail: proof.available == false ? "modèle lueur-orthographe introuvable" : "orthographe, sur ton Mac",
+                                    keys: "⌥⌘R") { [unowned self] in proofing?.proofreadAll() })
+        if faults > 0 {
+            commands.append(PaletteItem(id: "proof-next", icon: "arrow.down.to.line", title: "Faute suivante",
+                                        detail: "\(faults) à corriger") { [unowned self] in proofing?.openNextSuggestion() })
+            commands.append(PaletteItem(id: "proof-fix-all", icon: "checkmark", title: "Corriger toutes les fautes",
+                                        detail: "\(faults)") { [unowned self] in proofing?.acceptAll() })
+        }
         commands += [
             PaletteItem(id: "spell", icon: "text.badge.checkmark", title: spellcheck ? "Masquer le correcteur" : "Correcteur orthographique",
                         detail: spellcheck ? nil : "souligne les fautes") { [unowned self] in spellcheck.toggle() },
@@ -247,6 +264,11 @@ extension AppState {
     }
 }
 
+struct FixCard: Equatable {
+    var anchor: CGPoint
+    var suggestion: Suggestion
+}
+
 struct PaletteItem: Identifiable {
     let id: String
     let icon: String
@@ -275,6 +297,9 @@ struct LueurCommands: Commands {
             }
             Button("Gras") { state.editor?.toggle(.lueurBold) }.keyboardShortcut("b", modifiers: [.command, .option])
             Button("Italique") { state.editor?.toggle(.lueurItalic) }.keyboardShortcut("i")
+            Divider()
+            Button("Relire le devoir") { state.proofing?.proofreadAll() }.keyboardShortcut("r", modifiers: [.command, .option])
+            Button("Faute suivante") { state.proofing?.openNextSuggestion() }.disabled(state.faults == 0)
             Divider()
             Button("Titre") { state.editor?.heading(1) }.keyboardShortcut("1", modifiers: [.command, .option])
             Button("Sous-titre") { state.editor?.heading(2) }.keyboardShortcut("2", modifiers: [.command, .option])
