@@ -183,11 +183,7 @@ final class PaperTextView: NSTextView {
         let rect = lm.boundingRect(forGlyphRange: lm.glyphRange(forCharacterRange: r, actualCharacterRange: nil), in: tc)
         let clip = sv.contentView
         let y = max(0, rect.midY + textContainerOrigin.y - clip.bounds.height * 0.35)
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.35
-            ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.23, 1, 0.32, 1)
-            clip.animator().setBoundsOrigin(NSPoint(x: 0, y: y))
-        }
+        Glide.run(clip, to: y, duration: 0.35)
         sv.reflectScrolledClipView(clip)
     }
 
@@ -548,15 +544,12 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
         if state.light.x != caret.minX { state.light.x = caret.minX }
         guard scrolls else { return updateHighlights() }
         if animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = Carriage.duration
-                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.23, 1, 0.32, 1)
-                clip.animator().setBoundsOrigin(NSPoint(x: 0, y: y))
-            }
+            Glide.run(clip, to: y, duration: Carriage.duration)
         } else {
+            Glide.stop()
             clip.setBoundsOrigin(NSPoint(x: 0, y: y))
+            sv.reflectScrolledClipView(clip)
         }
-        sv.reflectScrolledClipView(clip)
     }
 
     /// Highlighted passages keep their own light: their on-screen glyph bands, in overlay coordinates.
@@ -634,5 +627,39 @@ extension EditorCoordinator: @preconcurrency NSTextStorageDelegate {
         guard editedMask.contains(.editedCharacters) else { return }
         Markup.style(textStorage, range: editedRange)
         if !loading { shiftSuggestions(edited: editedRange, delta: delta) }
+    }
+}
+
+/// Page scrolling driven by the screen's own display link, so it runs at 120 Hz on ProMotion
+/// (NSAnimationContext's animator steps a clip view on a main-thread timer, often at 60).
+final class Glide: NSObject {
+    private static var current: Glide?
+    private weak var clip: NSClipView?
+    private var link: CADisplayLink?
+    private let from: CGFloat, to: CGFloat, duration: CFTimeInterval
+    private var start: CFTimeInterval = 0
+
+    private init(_ clip: NSClipView, to: CGFloat, duration: CFTimeInterval) {
+        self.clip = clip; from = clip.bounds.origin.y; self.to = to; self.duration = duration
+    }
+
+    static func run(_ clip: NSClipView, to y: CGFloat, duration: CFTimeInterval) {
+        stop()
+        let g = Glide(clip, to: y, duration: duration)
+        g.link = clip.displayLink(target: g, selector: #selector(step))
+        g.link?.add(to: .main, forMode: .common)
+        current = g
+    }
+
+    static func stop() { current?.link?.invalidate(); current = nil }
+
+    @objc private func step(_ link: CADisplayLink) {
+        if start == 0 { start = link.timestamp }
+        let t = min(1, (link.targetTimestamp - start) / duration)
+        let e = 1 - pow(1 - t, 5) // ease-out quint ≈ cubic-bezier(0.23, 1, 0.32, 1), the lamp's curve
+        guard let clip else { return Self.stop() }
+        clip.setBoundsOrigin(NSPoint(x: 0, y: (from + (to - from) * e).rounded(.toNearestOrEven)))
+        (clip.superview as? NSScrollView)?.reflectScrolledClipView(clip)
+        if t >= 1 { Self.stop() }
     }
 }

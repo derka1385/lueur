@@ -179,8 +179,9 @@ enum Markup {
         a[.font] = Ink.font(size: heading == 1 ? 21 : Ink.size, bold: semantic[.lueurBold] != nil || heading != nil,
                             italic: semantic[.lueurItalic] != nil)
         a[.foregroundColor] = color
-        a[.strokeColor] = color
-        a[.strokeWidth] = -1.4
+        // No stroke to thicken Courier: stroked glyphs are drawn as paths, uncached, and made scrolling stutter.
+        a[.strokeColor] = nil
+        a[.strokeWidth] = nil
         a[.paragraphStyle] = Ink.paragraph
         return a
     }

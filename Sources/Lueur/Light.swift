@@ -56,15 +56,35 @@ struct Beam: View {
     var blur: CGFloat = 14
 
     var body: some View {
-        BeamShape()
-            .fill(RadialGradient(stops: [
-                .init(color: color.opacity(intensity), location: 0),
-                .init(color: color.opacity(intensity * 0.85), location: 0.28),
-                .init(color: color.opacity(intensity * 0.3), location: 0.68),
-                .init(color: color.opacity(0), location: 1),
-            ], center: .bottom, startRadius: 0, endRadius: size.height))
-            .frame(width: size.width, height: size.height)
-            .blur(radius: blur)
+        // The blur is baked once into a bitmap: moving a picture costs nothing, re-blurring every frame does.
+        Baked.image("beam\(color)\(intensity)\(size)\(blur)", pad: blur * 3) {
+            BeamShape()
+                .fill(RadialGradient(stops: [
+                    .init(color: color.opacity(intensity), location: 0),
+                    .init(color: color.opacity(intensity * 0.85), location: 0.28),
+                    .init(color: color.opacity(intensity * 0.3), location: 0.68),
+                    .init(color: color.opacity(0), location: 1),
+                ], center: .bottom, startRadius: 0, endRadius: size.height))
+                .frame(width: size.width, height: size.height)
+                .blur(radius: blur)
+        }
+    }
+}
+
+/// Soft shapes rendered once and reused as images.
+enum Baked {
+    private static var cache: [String: (Image, CGSize)] = [:]
+    /// The view, padded so its blur isn't clipped, as an image drawn at the padded size (centre unchanged).
+    static func image(_ key: String, pad: CGFloat, scale: CGFloat? = nil, _ content: () -> some View) -> some View {
+        let (img, size) = cache[key] ?? {
+            let r = ImageRenderer(content: content().padding(pad))
+            r.scale = scale ?? NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
+            let ns = r.nsImage ?? NSImage()
+            let v = (Image(nsImage: ns), ns.size)
+            cache[key] = v
+            return v
+        }()
+        return img.resizable().frame(width: size.width, height: size.height)
     }
 }
 
@@ -143,24 +163,19 @@ struct LightOverlay: View {
             let day = level == .jour
 
             ZStack(alignment: .topLeading) {
-                Color.black.opacity(level.darkness)
-                    .mask {
+                // The night is one picture with the beam already cut out, slid under the caret.
+                // No full-window mask to recomposite each frame: that ran the lamp at ~24 fps.
+                let night = Night(level: level, beam: beam, spillDY: rail - caretGap - 12 - beamCenter.y)
+                    .position(beamCenter)
+                    .animation(carriage, value: light.x)
+                // A mask makes the window server re-render the whole night every scrolled frame:
+                // only pay for it while neon passages are on screen.
+                if light.highlights.isEmpty {
+                    night
+                } else {
+                    night.mask {
                         ZStack(alignment: .topLeading) {
                             Rectangle()
-                            Beam(color: .white, intensity: 1, size: beam)
-                                .scaleEffect(level.reach, anchor: .bottom)
-                                .position(beamCenter)
-                                .animation(carriage, value: light.x)
-                                .blendMode(.destinationOut)
-                            // Light spilling sideways onto the line being typed.
-                            Ellipse()
-                                .frame(width: 170, height: 34)
-                                .scaleEffect(x: level.reach, y: 1)
-                                .position(x: light.x, y: rail - caretGap - 12)
-                                .animation(carriage, value: light.x)
-                                .blur(radius: 12)
-                                .opacity(0.9)
-                                .blendMode(.destinationOut)
                             ForEach(Array(light.highlights.enumerated()), id: \.offset) { _, g in
                                 RoundedRectangle(cornerRadius: 6)
                                     .frame(width: g.rect.width + 6, height: g.rect.height + 6)
@@ -172,12 +187,13 @@ struct LightOverlay: View {
                         }
                         .compositingGroup()
                     }
+                }
 
                 Beam(color: .glow, intensity: 0.27, size: beam, blur: 22)
                     .scaleEffect(level.reach, anchor: .bottom)
                     .position(beamCenter)
                     .animation(carriage, value: light.x)
-                    .blendMode(.plusLighter)
+                    .blendMode(.normal)
                     .opacity(day ? 0 : 1)
 
                 // Neon: a tight tube of colour on the glyphs, and a wider halo around it.
@@ -264,5 +280,33 @@ struct IconArt: View {
         }
         try? png.write(to: URL(fileURLWithPath: path))
         print("icon -> \(path)")
+    }
+}
+
+/// Darkness with the beam and its sideways spill cut out, baked once per lamp level.
+/// Big enough to cover any window wherever the lamp is; rendered at half resolution, which the soft edges hide.
+struct Night: View {
+    static let size = CGSize(width: 4400, height: 2600)
+    let level: LightLevel
+    let beam: CGSize
+    let spillDY: CGFloat
+
+    var body: some View {
+        Baked.image("night\(level)\(spillDY.rounded())", pad: 0, scale: 0.5) {
+            ZStack {
+                Rectangle().fill(.black)
+                Beam(color: .white, intensity: 1, size: beam)
+                    .scaleEffect(level.reach, anchor: .bottom)
+                    .blendMode(.destinationOut)
+                Ellipse().frame(width: 170, height: 34).blur(radius: 12)
+                    .scaleEffect(x: level.reach, y: 1)
+                    .offset(y: spillDY)
+                    .opacity(0.9)
+                    .blendMode(.destinationOut)
+            }
+            .compositingGroup()
+            .frame(width: Self.size.width, height: Self.size.height)
+        }
+        .opacity(level.darkness)
     }
 }
