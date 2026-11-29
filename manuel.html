@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manuel — Lueur</title>
+<meta name="description" content="Le manuel de Lueur : tous les raccourcis, la mise en forme, le format des fichiers.">
+<meta property="og:title" content="Le manuel de Lueur">
+<meta property="og:image" content="https://derka1385.github.io/lueur/img/og.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="./"><img src="img/icone.webp" alt="" width="24" height="24"><span>Lueur</span></a>
+  <a href="fonctions.html">Fonctions</a>
+  <a href="manuel.html" aria-current="page">Manuel</a>
+  <a class="get" href="telecharger.html">Télécharger</a>
+</nav>
+
+<main>
+  <header class="wrap page-hero">
+    <h1 class="title" data-type>Le manuel.</h1>
+    <p class="lead" data-reveal>Tout se fait au clavier, avec des raccourcis choisis pour un clavier AZERTY : rien que des lettres. <b>Esc</b> referme ce qui est ouvert, du plus récent au plus ancien.</p>
+  </header>
+
+  <div class="wrap">
+    <section class="kgroup" aria-labelledby="k-ecrire">
+      <h2 id="k-ecrire" data-reveal>Écrire</h2>
+      <div class="keys">
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">N</kbd></span><span>un nouveau devoir, dans la matière en cours</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">#</kbd><kbd class="k">␣</kbd></span><span>en début de ligne : un titre</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">##</kbd><kbd class="k">␣</kbd></span><span>en début de ligne : un sous-titre</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌥</kbd><kbd class="k">⌘</kbd><kbd class="k">1</kbd></span><span>titre, ou le retirer</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌥</kbd><kbd class="k">⌘</kbd><kbd class="k">B</kbd></span><span>gras</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">I</kbd></span><span>italique</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">⇧</kbd><kbd class="k">H</kbd></span><span>surligner en bleu</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">2 doigts</kbd></span><span>sur une sélection : la barre des néons</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">F</kbd></span><span>chercher dans le devoir</span></div>
+      </div>
+    </section>
+
+    <section class="kgroup" aria-labelledby="k-lumiere">
+      <h2 id="k-lumiere" data-reveal>La lumière</h2>
+      <div class="keys">
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">L</kbd></span><span>grande lampe, puis plein jour, puis la lampe</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">⇧</kbd><kbd class="k">L</kbd></span><span>le plan du devoir : titres et surlignages</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌃</kbd><kbd class="k">⌘</kbd><kbd class="k">F</kbd></span><span>plein écran</span></div>
+      </div>
+    </section>
+
+    <section class="kgroup" aria-labelledby="k-ranger">
+      <h2 id="k-ranger" data-reveal>Ranger, retrouver</h2>
+      <div class="keys">
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">K</kbd></span><span>tout chercher, tout faire</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">B</kbd></span><span>la bibliothèque</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">⇧</kbd><kbd class="k">N</kbd></span><span>une nouvelle matière</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">E</kbd></span><span>exporter : PDF, Word, Markdown, texte</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">/</kbd></span><span>la carte des raccourcis, dans l'app</span></div>
+      </div>
+    </section>
+
+    <section class="kgroup" aria-labelledby="k-son">
+      <h2 id="k-son" data-reveal>Le son</h2>
+      <div class="keys">
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">⇧</kbd><kbd class="k">B</kbd></span><span>lancer ou couper le fond sonore</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌥</kbd><kbd class="k">⌘</kbd><kbd class="k">=</kbd></span><span>plus fort</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌥</kbd><kbd class="k">⌘</kbd><kbd class="k">−</kbd></span><span>moins fort</span></div>
+        <div class="krow" data-reveal><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">,</kbd></span><span>réglages : ambiance, volume, musique</span></div>
+      </div>
+    </section>
+
+    <section class="kgroup" id="format" aria-labelledby="k-format">
+      <h2 id="k-format" data-reveal>Le format des fichiers</h2>
+      <p class="lead" data-reveal>À l'écran, tu ne vois jamais de signes : seulement le gras, l'italique, les titres et les néons. Dans le fichier, Lueur écrit du Markdown léger, lisible partout. C'est aussi ce que donne l'export Markdown, les couleurs de néon en moins.</p>
+      <div class="tablewrap" data-reveal>
+        <table class="fmt">
+          <thead><tr><th scope="col">Dans le fichier</th><th scope="col">À l'écran</th></tr></thead>
+          <tbody>
+            <tr><td><code># Titre</code></td><td><b>Titre</b>, plus grand</td></tr>
+            <tr><td><code>## Sous-titre</code></td><td><b>Sous-titre</b></td></tr>
+            <tr><td><code>**gras**</code></td><td><b>gras</b></td></tr>
+            <tr><td><code>_italique_</code></td><td><i>italique</i></td></tr>
+            <tr><td><code>==surligné==</code></td><td><span class="n c-bleu" style="color:var(--ink);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)">néon bleu</span></td></tr>
+            <tr><td><code>=={r}…==</code> <code>{o}</code> <code>{j}</code> <code>{v}</code> <code>{m}</code></td><td>néon rouge, orange, jaune, vert, magenta</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="kgroup" aria-labelledby="k-donnees">
+      <h2 id="k-donnees" data-reveal>Où sont tes devoirs</h2>
+      <p class="lead" data-reveal>Dans <code>~/Library/Application Support/Lueur/bibliotheque.json</code>, enregistré en continu. Une copie <code>.bak</code> est faite à chaque lancement, et un fichier illisible est mis de côté, jamais écrasé.</p>
+    </section>
+  </div>
+
+  <section class="final" aria-label="Télécharger">
+    <div class="wrap">
+      <div class="lampe" aria-hidden="true"><i></i><i></i><b></b></div>
+      <h2 class="title" data-reveal>Le reste s'apprend en écrivant.</h2>
+      <div class="ctas" data-reveal>
+        <a class="btn lamp" href="Lueur.zip" download>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Télécharger Lueur
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Lueur — une seule ligne éclairée.</span>
+    <nav aria-label="Pied de page"><a href="./">Accueil</a><a href="fonctions.html">Fonctions</a><a href="telecharger.html">Télécharger</a><a href="https://github.com/derka1385/lueur">Code</a></nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lueur</title>
+<title>Lueur — une machine à écrire de nuit pour Mac</title>
 <meta name="description" content="Lueur, une machine à écrire de nuit pour Mac : une lampe suit ta main et n'éclaire que la ligne que tu écris.">
 <meta property="og:title" content="Lueur">
 <meta property="og:description" content="Une machine à écrire de nuit pour Mac. Une seule ligne éclairée : celle que tu écris.">
@@ -13,589 +13,161 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
-<style>
-/* Lueur — one light at a time. Tokens mirror the app (design/tokens.json). */
-@property --lx { syntax: '<length>'; inherits: true; initial-value: 0px; }
-:root {
-  --nuit: #000; --panneau: #090a0c; --carte: #0d0e11;
-  --papier: #e6e8ed; --eclaire: #fafbff; --sourd: #8e939e;
-  --lampe: #b0c7f5; --lampe-claire: #ccdbfc; --halo: #99baff;
-  --filet: rgba(255,255,255,.075); --rail: rgba(255,255,255,.2);
-  --n-bleu: #99baff; --n-rouge: #ff3b54; --n-orange: #ff8a2b; --n-jaune: #ffe333; --n-vert: #38ff8f; --n-magenta: #ff40d9;
-  --machine: "Courier Prime", Courier, "Courier New", ui-monospace, monospace;
-  --ease: cubic-bezier(.23, 1, .32, 1);
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html { background: var(--nuit); }
-body { margin: 0; background: var(--nuit); color: var(--papier); font: 400 17px/1.7 var(--machine); -webkit-font-smoothing: antialiased; }
-::selection { background: rgba(176,199,245,.28); color: var(--eclaire); }
-a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
-a:focus-visible, button:focus-visible, .stage:focus-visible { outline: 1px solid var(--lampe); outline-offset: 4px; border-radius: 6px; }
-img { max-width: 100%; display: block; }
-.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
-
-/* Header */
-.top { position: absolute; inset: 0 0 auto; z-index: 10; padding-top: env(safe-area-inset-top, 0px); }
-.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.mark { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
-.mark img { width: 30px; height: 30px; }
-.top nav { display: flex; gap: 26px; font-size: 14px; }
-.top nav a { text-decoration: none; white-space: nowrap; color: var(--sourd); transition: color .15s ease; }
-.top nav a:hover { color: var(--papier); }
-
-/* Hero: the lamp itself */
-.hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; }
-.stage { position: absolute; inset: 0; cursor: text; --rail-y: 50%; --reach: 1; }
-.win { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.paper { position: absolute; left: var(--col-x, 0px); top: 0; width: var(--col-w, 600px); font-size: var(--fs, 17px); line-height: var(--lh, 34px); white-space: pre; transform: translateY(var(--py, 0px)); -webkit-text-stroke: .25px currentColor; }
-.line { height: var(--lh, 34px); }
-.dim .paper { color: var(--papier); opacity: .085; transition: opacity .6s var(--ease); }
-.lit { -webkit-mask-image: radial-gradient(calc(170px * var(--reach)) calc(235px * var(--reach)) at var(--lx) var(--ay), #000 0%, rgba(0,0,0,.85) 28%, rgba(0,0,0,.3) 66%, transparent 100%), radial-gradient(calc(90px * var(--reach)) 22px at var(--lx) calc(var(--ay) - 12px), #000 30%, transparent 100%);
-        mask-image: radial-gradient(calc(170px * var(--reach)) calc(235px * var(--reach)) at var(--lx) var(--ay), #000 0%, rgba(0,0,0,.85) 28%, rgba(0,0,0,.3) 66%, transparent 100%), radial-gradient(calc(90px * var(--reach)) 22px at var(--lx) calc(var(--ay) - 12px), #000 30%, transparent 100%); }
-.lit .paper { color: var(--papier); }
-.neonl .paper { color: transparent; -webkit-text-stroke: 0; }
-.g { color: transparent; }
-.b { font-weight: 700; }
-.n { border-radius: 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 3px 0; }
-.neonl .n { color: var(--ink); background: color-mix(in srgb, var(--c) 15%, transparent); box-shadow: 0 0 22px color-mix(in srgb, var(--c) 26%, transparent); text-shadow: 0 0 10px color-mix(in srgb, var(--c) 55%, transparent); -webkit-text-stroke: .25px var(--ink); }
-.lit .n, .dim .n { color: var(--ink); }
-.c-bleu { --c: var(--n-bleu); --ink: #f0f4ff; } .c-rouge { --c: var(--n-rouge); --ink: #ffe0e4; } .c-orange { --c: var(--n-orange); --ink: #ffedd9; }
-.c-jaune { --c: var(--n-jaune); --ink: #fffbdc; } .c-vert { --c: var(--n-vert); --ink: #dcffea; } .c-magenta { --c: var(--n-magenta); --ink: #ffe0f8; }
-.haze { position: absolute; left: var(--lx); top: calc(var(--ay) - 260px * var(--reach)); width: calc(340px * var(--reach)); height: calc(260px * var(--reach)); transform: translateX(-50%); pointer-events: none;
-        filter: blur(24px); mix-blend-mode: plus-lighter; transition: opacity .6s var(--ease); }
-.haze::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 100% at 50% 100%, rgba(153,186,255,.34), rgba(153,186,255,.1) 60%, transparent 100%); clip-path: polygon(47% 100%, 0 26%, 50% -6%, 100% 26%, 53% 100%); }
-.rail { position: absolute; left: 0; right: 0; top: var(--rail-y); height: 1px; background: linear-gradient(90deg, transparent, var(--rail) 10%, var(--rail) 90%, transparent); transition: opacity .6s var(--ease); }
-.lamp { position: absolute; left: var(--lx); top: calc(var(--rail-y) - 14px); width: 30px; margin-left: -15px; display: grid; justify-items: center; transition: opacity .6s var(--ease), transform .6s var(--ease); }
-.lamp i:first-child { width: 7px; height: 1.6px; border-radius: 1px; background: var(--lampe); }
-.lamp i:nth-child(2) { width: 1.6px; height: 7px; background: var(--lampe); }
-.lamp b { position: relative; width: 30px; height: 11px; border-radius: 99px; background: linear-gradient(var(--lampe-claire), var(--lampe)); box-shadow: 0 0 18px rgba(153,186,255,.6); }
-.lamp b::after { content: ""; position: absolute; left: 13.7px; top: 4.2px; width: 2.6px; height: 2.6px; border-radius: 50%; background: #38476b; }
-.caret { position: absolute; left: var(--lx); top: calc(var(--rail-y) - 40px); width: 1.6px; height: 19px; background: var(--lampe); animation: blink 1.1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.stage.glide { transition: --lx .22s var(--ease); }
-.stage.glide .paper { transition: transform .22s var(--ease), opacity .6s var(--ease); }
-.stage[data-level="grande"] { --reach: 2.2; }
-.stage[data-level="grande"] .dim .paper { opacity: .3; }
-.stage[data-level="jour"] .dim .paper { opacity: 1; }
-.stage[data-level="jour"] :is(.haze, .rail, .caret) { opacity: 0; }
-.stage[data-level="jour"] .lamp { opacity: 0; transform: translateY(12px); }
-
-.hero-copy { position: absolute; left: 0; right: 0; top: calc(50% + 46px); z-index: 2; pointer-events: none; }
-.hero-copy .wrap > * { pointer-events: auto; }
-.hero h1 { margin: 0; font-size: clamp(2.1rem, 5.2vw, 4rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; max-width: 15ch; }
-.hero p.lede { margin: 18px 0 0; max-width: 50ch; color: var(--sourd); font-size: 17px; text-wrap: pretty; }
-.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 28px; }
-.btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--lampe); color: #0b1020; font: 700 16px var(--machine); text-decoration: none; box-shadow: 0 0 34px rgba(153,186,255,.35); transition: transform .14s var(--ease), box-shadow .2s ease; }
-.btn:hover { box-shadow: 0 0 46px rgba(153,186,255,.55); }
-.btn:active { transform: scale(.97); }
-.btn svg { width: 16px; height: 16px; }
-.meta { font-size: 13px; color: var(--sourd); }
-.try { position: absolute; right: max(20px, env(safe-area-inset-right, 0px)); bottom: 22px; font-size: 12px; color: rgba(255,255,255,.34); z-index: 2; }
-.try kbd { font-family: inherit; }
-
-/* Sections */
-section.s { padding: clamp(96px, 14vw, 168px) 0 0; }
-.s h2 { margin: 0; font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; text-wrap: balance; max-width: 18ch; }
-.s .lead { margin: 20px 0 0; color: var(--sourd); max-width: 56ch; text-wrap: pretty; }
-.s .lead strong { color: var(--papier); font-weight: 700; }
-.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
-.split > * { min-width: 0; }
-@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
-
-.shot { position: relative; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,.09); box-shadow: 0 40px 120px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.6); aspect-ratio: 16 / 10; }
-.shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s var(--ease); }
-.shot img[aria-hidden="true"] { opacity: 0; }
-.seg { display: inline-flex; gap: 2px; margin-top: 28px; padding: 4px; border-radius: 12px; background: var(--carte); border: 1px solid rgba(255,255,255,.09); }
-.seg button { font: 400 14px var(--machine); color: var(--sourd); background: none; border: 0; padding: 9px 14px; border-radius: 9px; cursor: pointer; transition: color .15s ease, background-color .15s ease; }
-.seg button[aria-pressed="true"] { color: var(--eclaire); background: rgba(176,199,245,.14); }
-.seg button:hover { color: var(--papier); }
-.note { margin-top: 14px; font-size: 13px; color: var(--sourd); }
-
-/* Neon demo */
-.neondemo { position: relative; padding: 92px clamp(20px, 5vw, 56px) 64px; border-radius: 18px; background: radial-gradient(120% 80% at 50% 120%, #0b0f19, #000 70%); border: 1px solid rgba(255,255,255,.07); }
-.bar { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 5px 6px; border-radius: 11px; background: var(--carte); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 8px 36px rgba(0,0,0,.7); }
-.bar button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--papier); cursor: pointer; font: 700 15px var(--machine); transition: background-color .12s ease, transform .12s var(--ease); }
-.bar button:hover { background: rgba(255,255,255,.08); }
-.bar button:active { transform: scale(.94); }
-.bar .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 9px var(--c); }
-.bar .sep { width: 1px; height: 18px; background: var(--filet); margin: 0 4px; }
-.bar button[aria-pressed="true"] { background: rgba(255,255,255,.1); }
-.sentence { font-size: clamp(17px, 2.2vw, 22px); line-height: 2; color: rgba(230,232,237,.55); text-align: center; -webkit-text-stroke: .2px currentColor; }
-.sentence .hl { color: var(--ink); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: 0 0 26px color-mix(in srgb, var(--c) 30%, transparent); text-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); border-radius: 5px; padding: 3px 2px; transition: background-color .25s ease, box-shadow .25s ease, color .25s ease; }
-.sentence .hl.off { color: var(--papier); background: none; box-shadow: none; text-shadow: none; }
-.sentence .hl.bold { font-weight: 700; } .sentence .hl.ital { font-style: italic; }
-
-/* Library */
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
-@media (max-width: 760px) { .duo { grid-template-columns: 1fr; } }
-.duo figure { margin: 0; }
-.duo figcaption { margin-top: 14px; font-size: 14px; color: var(--sourd); }
-.duo figcaption b { color: var(--papier); }
-
-/* Sound */
-.listen { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
-.listen button { display: inline-flex; align-items: center; gap: 10px; font: 400 15px var(--machine); color: var(--papier); background: var(--carte); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 10px 18px 10px 14px; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, transform .12s var(--ease); }
-.listen button:active { transform: scale(.97); }
-.listen button[aria-pressed="true"] { border-color: rgba(176,199,245,.6); background: rgba(176,199,245,.12); color: var(--eclaire); }
-.listen svg { width: 16px; height: 16px; color: var(--lampe); }
-.listen small { color: var(--sourd); font-size: 12px; }
-.music { position: relative; margin-top: 40px; height: 168px; border-radius: 16px; background: #000; border: 1px solid rgba(255,255,255,.07); overflow: hidden; }
-.music .r { position: absolute; left: 0; right: 0; top: 70px; height: 1px; background: linear-gradient(90deg, transparent, var(--rail) 8%, var(--rail) 92%, transparent); }
-.music .played { position: absolute; left: 0; top: 70px; height: 1px; width: var(--p); background: linear-gradient(90deg, transparent, rgba(255,255,255,.4)); }
-.music .ring { position: absolute; top: 66px; left: calc(var(--p) - 4px); width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); }
-.music .now { position: absolute; right: 22px; bottom: 18px; font-size: 12px; color: rgba(255,255,255,.4); display: flex; gap: 8px; align-items: center; }
-.music .left { position: absolute; left: 22px; bottom: 18px; font-size: 12px; color: rgba(255,255,255,.32); }
-
-/* Paper */
-.sheet { background: #fff; color: #000; border-radius: 4px; padding: clamp(28px, 6vw, 64px); font: 400 14px/1.6 var(--machine); box-shadow: 0 50px 120px rgba(0,0,0,.6); transform: rotate(-1.2deg); max-width: 520px; justify-self: center; }
-.sheet h3 { margin: 0 0 14px; font-size: 21px; line-height: 1.2; }
-.sheet h4 { margin: 18px 0 8px; font-size: 15px; }
-.sheet p { margin: 0 0 10px; }
-.sheet mark { background: #ffd5da; color: inherit; padding: 0 1px; }
-.sheet mark.v { background: #cbf8dd; }
-.formats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-.formats span { font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); }
-.formats span b { color: var(--lampe); font-weight: 700; }
-
-/* Keys */
-.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px 40px; margin-top: 48px; }
-.key { display: flex; align-items: center; gap: 16px; font-size: 15px; color: var(--sourd); }
-.key span { color: var(--papier); }
-.caps { display: flex; gap: 5px; flex: none; min-width: 112px; justify-content: flex-end; }
-kbd.k { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px; font: 700 13px var(--machine); color: var(--eclaire); background: radial-gradient(circle at 50% 35%, #1a1d24, #0a0b0e 70%); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 -2px 0 rgba(0,0,0,.6), 0 2px 0 #000; }
-
-/* Download */
-.dl { text-align: center; padding-bottom: 40px; }
-.dl img.icon { width: 132px; height: 132px; margin: 0 auto 26px; filter: drop-shadow(0 20px 50px rgba(153,186,255,.18)); }
-.dl h2 { margin: 0 auto; }
-.dl .lead { margin-left: auto; margin-right: auto; }
-.dl .cta { justify-content: center; }
-.steps { max-width: 620px; margin: 56px auto 0; text-align: left; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
-.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; color: var(--sourd); font-size: 15px; }
-.steps li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); color: var(--lampe); font-size: 13px; font-weight: 700; }
-.steps b { color: var(--papier); }
-code { font-family: var(--machine); font-size: .92em; color: var(--lampe-claire); background: var(--carte); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
-footer { margin-top: clamp(96px, 14vw, 160px); border-top: 1px solid var(--filet); }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 26px; padding-bottom: max(32px, env(safe-area-inset-bottom, 0px)); font-size: 13px; color: var(--sourd); }
-
-@media (max-width: 640px) {
-  body { font-size: 16px; }
-  .top nav { gap: 18px; }
-  .top nav a[href="#lumiere"] { display: none; }
-  .hero-copy { top: calc(50% + 34px); }
-  .try { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stage.glide, .stage.glide .paper { transition: none; }
-  .caret { animation: none; }
-  .sheet { transform: none; }
-}
-</style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="assets/site.js" defer></script>
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap">
-    <a class="mark" href="#"><img src="img/icone.webp" alt="" width="30" height="30">Lueur</a>
-    <nav aria-label="Navigation">
-      <a href="#lumiere">La lumière</a>
-      <a href="https://github.com/derka1385/lueur">Code</a>
-      <a href="#telecharger">Télécharger</a>
-    </nav>
-  </div>
-</header>
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="./" aria-current="page"><img src="img/icone.webp" alt="" width="24" height="24"><span>Lueur</span></a>
+  <a href="fonctions.html">Fonctions</a>
+  <a href="manuel.html">Manuel</a>
+  <a class="get" href="telecharger.html">Télécharger</a>
+</nav>
 
 <main>
-<section class="hero" aria-label="Lueur">
-  <div class="stage" id="stage" tabindex="0" data-level="lampe" aria-label="Démonstration interactive : clique ici et tape au clavier, la lampe suit ta ligne.">
-    <div class="win dim" aria-hidden="true"><div class="paper" id="pDim"></div></div>
-    <div class="win lit" aria-hidden="true"><div class="paper" id="pLit"></div></div>
-    <div class="win neonl" aria-hidden="true"><div class="paper" id="pNeon"></div></div>
-    <div class="haze" aria-hidden="true"></div>
-    <div class="rail" aria-hidden="true"></div>
-    <span class="caret" aria-hidden="true"></span>
-    <div class="lamp" aria-hidden="true"><i></i><i></i><b></b></div>
-  </div>
-  <div class="hero-copy">
+  <section class="hero" aria-label="Lueur">
+    <div class="stage" id="stage" tabindex="0" aria-label="Démonstration : clique ici et tape au clavier, la lampe suit ta ligne.">
+      <div class="win dim" aria-hidden="true"><div class="paper"></div></div>
+      <div class="win lit" aria-hidden="true"><div class="paper"></div></div>
+      <div class="win neonl" aria-hidden="true"><div class="paper"></div></div>
+      <div class="haze" aria-hidden="true"></div>
+      <div class="rail" aria-hidden="true"></div>
+      <span class="caret" aria-hidden="true"></span>
+      <div class="lampe" aria-hidden="true"><i></i><i></i><b></b></div>
+    </div>
+    <div class="hero-copy">
+      <div class="wrap">
+        <h1>Une machine à écrire de nuit.</h1>
+        <p class="lead">Une petite lampe suit ta main et n'éclaire que la ligne que tu écris. Le reste du devoir attend dans le noir. Pour Mac, gratuite.</p>
+        <div class="ctas">
+          <a class="btn lamp" href="Lueur.zip" download>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Télécharger pour macOS
+          </a>
+          <a class="btn ghost" href="#manifeste">Comment ça marche</a>
+        </div>
+      </div>
+    </div>
+    <p class="try">Clique sur la page et tape : la lampe te suit.</p>
+  </section>
+
+  <section class="chapter manifesto" id="manifeste" aria-label="Le principe">
     <div class="wrap">
-      <h1>Une machine à écrire de nuit.</h1>
-      <p class="lede">Une petite lampe suit ta main et n'éclaire que la ligne que tu écris. Le reste du devoir attend dans le noir. Pour Mac, gratuite.</p>
-      <div class="cta">
-        <a class="btn" href="Lueur.zip" download>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Télécharger pour macOS
+      <p class="scrub">Tout le reste s'éteint. Les menus, les barres d'outils, les notifications. Il reste une ligne éclairée, celle que tu écris, et une petite lampe qui suit ta main. Le texte remonte comme le chariot d'une machine ; la lumière, elle, ne quitte jamais ta ligne.</p>
+      <div class="track" aria-hidden="true"><div class="rail"></div><div class="lampe"><i></i><i></i><b></b></div></div>
+    </div>
+  </section>
+
+  <section class="light-scene" id="light-scene" aria-label="Les trois lumières">
+    <div class="wrap light-grid">
+      <div>
+        <h2 class="title" data-reveal>Trois lumières, une touche.</h2>
+        <div class="steps-l" style="margin-top:44px">
+          <div class="step-l"><h3>La lampe</h3><p>Une ligne éclairée, celle que tu écris. Le reste attend dans le noir.</p></div>
+          <div class="step-l"><h3><kbd class="k">⌘</kbd><kbd class="k">L</kbd> La grande lampe</h3><p>Le cône grandit. Tu devines tout le devoir au-dessus, sans quitter la nuit.</p></div>
+          <div class="step-l"><h3>Plein jour</h3><p>⌘L encore : tout s'allume pour relire, et le plan du devoir s'ouvre à côté.</p></div>
+        </div>
+      </div>
+      <div class="shot">
+        <img class="layer" src="img/01-lampe.webp" alt="Mode lampe : seule la ligne en cours est éclairée, les néons brillent." width="1600" height="1000">
+        <img class="layer" src="img/02-grande-lampe.webp" alt="Grande lampe : un cône plus large, tout le devoir se devine." width="1600" height="1000" loading="lazy">
+        <img class="layer" src="img/03-plein-jour-plan.webp" alt="Plein jour : le devoir entier et son plan." width="1600" height="1000" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="neons" id="neons" aria-label="Six néons">
+    <div class="wrap head">
+      <h2 class="title wide" data-reveal>Six néons. Ils restent allumés dans le noir.</h2>
+    </div>
+    <div class="neon-track">
+      <article class="neon-card c-bleu"><span class="tag"><i></i>bleu, celui de la lampe</span><p>Pour Bergson, <mark>la mémoire n'est pas un tiroir</mark> où l'on range des souvenirs.</p></article>
+      <article class="neon-card c-rouge"><span class="tag"><i></i>rouge</span><p>À ne pas oublier : <mark>le devoir se rend vendredi</mark>, avant 18 heures.</p></article>
+      <article class="neon-card c-orange"><span class="tag"><i></i>orange</span><p>Premier argument : <mark>le passé continue d'agir</mark> dans le présent.</p></article>
+      <article class="neon-card c-jaune"><span class="tag"><i></i>jaune</span><p>Définition : <mark>la durée est une continuité</mark>, pas une suite d'instants.</p></article>
+      <article class="neon-card c-vert"><span class="tag"><i></i>vert</span><p>Conclusion : <mark>le passé ne s'efface pas, il se prolonge</mark>.</p></article>
+      <article class="neon-card c-magenta"><span class="tag"><i></i>magenta</span><p>Baudelaire rêvait d'<mark>une musique sans rythme et sans rime</mark>.</p></article>
+    </div>
+  </section>
+
+  <section class="chapter" aria-label="Tout le reste">
+    <div class="wrap">
+      <h2 class="title wide" data-reveal>Tout le reste est caché, à une touche.</h2>
+      <p class="lead" data-reveal>Rangé par matière comme dans Notion, mais invisible tant que tu écris. Les devoirs s'enregistrent tout seuls, avec une copie de secours.</p>
+      <div class="bento">
+        <a class="card big" href="fonctions.html#bibliotheque" data-reveal>
+          <span class="kb"><kbd class="k">⌘</kbd><kbd class="k">B</kbd></span>
+          <h3>La bibliothèque</h3>
+          <p>Une section par matière, des brouillons, une corbeille. Elle pousse la page, elle ne la recouvre pas.</p>
+          <div class="media"><div class="shot"><img src="img/04-bibliotheque.webp" alt="La bibliothèque de Lueur : Philosophie, Histoire, Littérature." width="1600" height="1000" loading="lazy"></div></div>
         </a>
-        <span class="meta">macOS 15 ou plus · Apple silicon et Intel · 2 Mo</span>
+        <a class="card wide" href="fonctions.html#palette" data-reveal>
+          <span class="kb"><kbd class="k">⌘</kbd><kbd class="k">K</kbd></span>
+          <h3>Tout chercher, tout faire</h3>
+          <p>Les devoirs, leur texte, chaque commande.</p>
+          <div class="media"><div class="shot" style="aspect-ratio: 16 / 7"><img src="img/05-palette.webp" alt="La palette ⌘K." width="1600" height="1000" loading="lazy" style="object-position: 50% 18%"></div></div>
+        </a>
+        <a class="card" href="fonctions.html#export" data-reveal>
+          <h3>Prêt à rendre</h3>
+          <p>PDF A4, Word, Markdown.</p>
+          <div class="media"><div class="mini-sheet"><b>La mémoire chez Bergson</b>Bergson distingue la mémoire-habitude et <mark>la mémoire pure</mark>, qui garde chaque moment.</div></div>
+        </a>
+        <a class="card" href="fonctions.html#son" data-reveal>
+          <h3>Un fond sonore</h3>
+          <p>Pluie, blanc doux, brun, houle.</p>
+          <div class="media"><div class="bars" aria-hidden="true"><span style="animation-delay:-.2s"></span><span style="animation-delay:-.9s"></span><span style="animation-delay:-.4s"></span><span style="animation-delay:-1.3s"></span><span style="animation-delay:-.6s"></span><span style="animation-delay:-1.1s"></span><span style="animation-delay:-.1s"></span><span style="animation-delay:-.8s"></span><span style="animation-delay:-1.5s"></span><span style="animation-delay:-.3s"></span></div></div>
+        </a>
       </div>
     </div>
-  </div>
-  <p class="try">Clique sur la page et tape : la lampe te suit.</p>
-</section>
+  </section>
 
-<section class="s" id="lumiere">
-  <div class="wrap split">
-    <div>
-      <h2>La lumière, et rien d'autre.</h2>
-      <p class="lead">La ligne en cours reste posée sur un rail ; c'est le texte qui remonte, comme le chariot d'une machine. Quand tu veux voir plus haut, <strong>⌘L</strong> agrandit la lampe sans quitter la nuit. Encore une fois, et c'est le plein jour, avec le plan du devoir à portée.</p>
-      <div class="seg" role="group" aria-label="Niveau de lumière">
-        <button type="button" data-shot="0" aria-pressed="true">Lampe</button>
-        <button type="button" data-shot="1" aria-pressed="false">Grande lampe</button>
-        <button type="button" data-shot="2" aria-pressed="false">Plein jour</button>
+  <section class="chapter" id="son" aria-label="Le son">
+    <div class="wrap split">
+      <div>
+        <h2 class="title" data-reveal>Un fond sonore, et ta musique.</h2>
+        <p class="lead" data-reveal>Quatre ambiances calculées en direct, jamais en boucle. Quand Spotify ou Musique joue, le titre se tape en bas à droite et un anneau avance sur le rail. <b>Le bruit de fond reste, mais se fait discret</b> le temps du morceau.</p>
+        <div class="listen" role="group" aria-label="Écouter les ambiances" data-reveal>
+          <button type="button" data-noise="1" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>pluie</button>
+          <button type="button" data-noise="3" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>blanc doux</button>
+          <button type="button" data-noise="0" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>brun</button>
+          <button type="button" data-noise="2" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>houle</button>
+        </div>
+        <p class="note">Le même son que dans l'app, calculé dans ton navigateur. Mets un casque.</p>
       </div>
-      <p class="note">Captures de l'app, sur un devoir de philosophie.</p>
-    </div>
-    <div class="shot" id="shots">
-      <img src="img/01-lampe.webp" alt="Lueur en mode lampe : seule la ligne en cours est éclairée, les passages surlignés brillent en néon." width="1600" height="1000">
-      <img src="img/02-grande-lampe.webp" alt="La grande lampe : un cône plus large, on devine tout le devoir." width="1600" height="1000" aria-hidden="true" loading="lazy">
-      <img src="img/03-plein-jour-plan.webp" alt="Plein jour : le devoir entier lisible et le plan, titres et surlignages, à droite." width="1600" height="1000" aria-hidden="true" loading="lazy">
-    </div>
-  </div>
-</section>
-
-<section class="s">
-  <div class="wrap">
-    <h2>Six néons pour surligner.</h2>
-    <p class="lead">Sélectionne un passage, puis clic à deux doigts ou double-clic : une petite barre apparaît, avec le gras, l'italique et six néons. Le passage surligné <strong>reste allumé dans le noir</strong>, même loin de la lampe. Aucun signe à l'écran : seulement la lumière.</p>
-    <div class="neondemo" style="margin-top:44px">
-      <div class="bar" role="toolbar" aria-label="Barre de mise en forme (démo)">
-        <button type="button" data-fmt="bold" aria-pressed="false" aria-label="Gras">G</button>
-        <button type="button" data-fmt="ital" aria-pressed="false" aria-label="Italique" style="font-weight:400;font-style:italic">I</button>
-        <span class="sep" aria-hidden="true"></span>
-        <button type="button" data-neon="bleu" aria-label="Néon bleu"><span class="dot" style="--c:var(--n-bleu)"></span></button>
-        <button type="button" data-neon="rouge" aria-label="Néon rouge"><span class="dot" style="--c:var(--n-rouge)"></span></button>
-        <button type="button" data-neon="orange" aria-label="Néon orange"><span class="dot" style="--c:var(--n-orange)"></span></button>
-        <button type="button" data-neon="jaune" aria-label="Néon jaune"><span class="dot" style="--c:var(--n-jaune)"></span></button>
-        <button type="button" data-neon="vert" aria-label="Néon vert"><span class="dot" style="--c:var(--n-vert)"></span></button>
-        <button type="button" data-neon="magenta" aria-label="Néon magenta"><span class="dot" style="--c:var(--n-magenta)"></span></button>
-        <span class="sep" aria-hidden="true"></span>
-        <button type="button" data-neon="off" aria-label="Retirer le surlignage">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 2.5 13.5 6.5 7 13H4L2.5 11.5Z" stroke-linejoin="round"/><path d="M6 6l4 4M7 13h7" stroke-linecap="round"/></svg>
-        </button>
+      <div class="scope" data-reveal aria-label="Le morceau en cours avance sur le rail">
+        <canvas aria-hidden="true"></canvas>
+        <div class="r"></div><div class="played"></div><div class="ring"></div>
+        <div class="left">412 mots · pluie</div>
+        <div class="now"><svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M3 9.2V1.5L8 .5v7" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="2" cy="9.3" r="1.6" fill="currentColor"/><circle cx="7" cy="7.6" r="1.6" fill="currentColor"/></svg><span class="song" data-title="Gymnopédie n° 1 — Erik Satie"></span></div>
       </div>
-      <p class="sentence">Bergson distingue la mémoire-habitude, qui répète un geste appris, et <span class="hl c-rouge" id="hl">la mémoire pure, qui garde chaque moment</span> dans ce qu'il a d'unique.</p>
     </div>
-    <p class="note">Essaie la barre : elle marche comme dans l'app.</p>
-  </div>
-</section>
+  </section>
 
-<section class="s">
-  <div class="wrap">
-    <h2>Rangé par matière, comme dans Notion.</h2>
-    <p class="lead">Tout est caché, tout est à une touche. <strong>⌘B</strong> ouvre la bibliothèque : une section par matière, des brouillons, une corbeille. <strong>⌘K</strong> cherche dans tous tes devoirs et lance n'importe quelle commande. Tes devoirs sont enregistrés en continu, avec une copie de secours.</p>
-    <div class="duo">
-      <figure>
-        <div class="shot"><img src="img/04-bibliotheque.webp" alt="La bibliothèque : Philosophie, Histoire, Littérature, et leurs devoirs." width="1600" height="1000" loading="lazy"></div>
-        <figcaption><b>⌘B</b> la bibliothèque pousse la page, elle ne la recouvre pas.</figcaption>
-      </figure>
-      <figure>
-        <div class="shot"><img src="img/05-palette.webp" alt="La palette ⌘K : recherche dans les devoirs et commandes de surlignage." width="1600" height="1000" loading="lazy"></div>
-        <figcaption><b>⌘K</b> une recherche, toutes les commandes, sans animation.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="s">
-  <div class="wrap split">
-    <div>
-      <h2>Un fond sonore, et ta musique.</h2>
-      <p class="lead">Quatre ambiances générées en direct, jamais en boucle. Quand Spotify ou Musique joue, le titre se tape en bas à droite et un petit anneau avance sur le rail. <strong>Le bruit de fond reste, mais se fait plus discret</strong> le temps du morceau.</p>
-      <div class="listen" role="group" aria-label="Écouter les ambiances">
-        <button type="button" data-noise="1" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>pluie <small>par défaut</small></button>
-        <button type="button" data-noise="3" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>blanc doux</button>
-        <button type="button" data-noise="0" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>brun</button>
-        <button type="button" data-noise="2" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9v2M6.5 6v6M9 4v9M11.5 7v4" stroke-linecap="round"/></svg>houle</button>
+  <section class="final" aria-label="Télécharger">
+    <div class="wrap">
+      <div class="lampe" aria-hidden="true"><i></i><i></i><b></b></div>
+      <h2 class="title" data-reveal>Écris ton prochain devoir dans le noir.</h2>
+      <p class="lead" data-reveal>Gratuite, sans compte, sans réseau. Pour macOS 15 et plus, Apple silicon et Intel.</p>
+      <div class="ctas" data-reveal>
+        <a class="btn lamp" href="Lueur.zip" download>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Télécharger Lueur
+        </a>
+        <a class="btn ghost" href="fonctions.html">Toutes les fonctions</a>
       </div>
-      <p class="note">Le même son que dans l'app, calculé dans ton navigateur. Mets un casque.</p>
     </div>
-    <div class="music" id="music" aria-label="Le morceau en cours avance sur le rail">
-      <div class="r"></div><div class="played"></div><div class="ring"></div>
-      <div class="left">412 mots</div>
-      <div class="now"><svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M3 9.2V1.5L8 .5v7" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="2" cy="9.3" r="1.6" fill="currentColor"/><circle cx="7" cy="7.6" r="1.6" fill="currentColor"/></svg><span id="song"></span></div>
-    </div>
-  </div>
-</section>
-
-<section class="s">
-  <div class="wrap split">
-    <div>
-      <h2>Prêt à rendre.</h2>
-      <p class="lead"><strong>⌘E</strong> exporte le devoir en PDF A4, marges de 2,5 cm, comme un manuscrit dactylographié. Ou en Word pour le retoucher, ou en Markdown pour Notion et Obsidian. Les surlignages deviennent des pastels discrets.</p>
-      <div class="formats"><span><b>PDF</b> A4</span><span><b>Word</b> .docx</span><span><b>Markdown</b> .md</span><span><b>Texte</b> brut</span></div>
-    </div>
-    <div class="sheet" aria-label="Aperçu d'un devoir exporté en PDF">
-      <h3>La mémoire chez Bergson</h3>
-      <h4>II. Deux mémoires</h4>
-      <p>Bergson distingue la mémoire-habitude, qui répète un geste appris, et <mark>la mémoire pure</mark>, qui garde chaque moment dans ce qu'il a d'unique.</p>
-      <p>Quand j'écris ce devoir, je ne fais pas que juxtaposer des idées : je les <b>tisse</b> ensemble. <mark class="v">Le passé ne s'efface pas, il se prolonge.</mark></p>
-    </div>
-  </div>
-</section>
-
-<section class="s">
-  <div class="wrap">
-    <h2>Tout se fait au clavier.</h2>
-    <p class="lead">Des raccourcis pensés pour un clavier AZERTY : rien que des lettres. Esc referme ce qui est ouvert.</p>
-    <div class="keys">
-      <div class="key"><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">K</kbd></span><span>tout chercher, tout faire</span></div>
-      <div class="key"><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">B</kbd></span><span>la bibliothèque</span></div>
-      <div class="key"><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">L</kbd></span><span>grande lampe, plein jour</span></div>
-      <div class="key"><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">⇧</kbd><kbd class="k">L</kbd></span><span>le plan du devoir</span></div>
-      <div class="key"><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">⇧</kbd><kbd class="k">H</kbd></span><span>surligner en bleu</span></div>
-      <div class="key"><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">⇧</kbd><kbd class="k">B</kbd></span><span>le fond sonore</span></div>
-      <div class="key"><span class="caps"><kbd class="k">#</kbd><kbd class="k">␣</kbd></span><span>un titre, en début de ligne</span></div>
-      <div class="key"><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">E</kbd></span><span>exporter</span></div>
-      <div class="key"><span class="caps"><kbd class="k">⌘</kbd><kbd class="k">,</kbd></span><span>les réglages du son</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="s dl" id="telecharger">
-  <div class="wrap">
-    <img class="icon" src="img/icone.webp" alt="L'icône de Lueur : une lampe sur un rail éclaire quatre lignes tapées." width="132" height="132">
-    <h2>Écris ton prochain devoir dans le noir.</h2>
-    <p class="lead">Gratuite, sans compte, sans réseau. Tes devoirs restent sur ton Mac.</p>
-    <div class="cta">
-      <a class="btn" href="Lueur.zip" download>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Télécharger Lueur
-      </a>
-      <a class="meta" href="https://github.com/derka1385/lueur">Voir le code sur GitHub</a>
-    </div>
-    <ol class="steps">
-      <li><span>Ouvre <b>Lueur.zip</b> puis glisse <b>Lueur</b> dans ton dossier Applications.</span></li>
-      <li><span>Lueur n'est pas signée par Apple : au premier lancement, va dans <b>Réglages Système › Confidentialité et sécurité</b> et clique sur <b>Ouvrir quand même</b>. Ou dans le Terminal : <code>xattr -dr com.apple.quarantine /Applications/Lueur.app</code></span></li>
-      <li><span>Lance Lueur. La page d'accueil t'explique les gestes ; efface-la quand tu veux et commence.</span></li>
-    </ol>
-  </div>
-</section>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <span>Lueur — une seule ligne éclairée.</span>
-    <a href="https://github.com/derka1385/lueur">github.com/derka1385/lueur</a>
+    <nav aria-label="Pied de page"><a href="fonctions.html">Fonctions</a><a href="manuel.html">Manuel</a><a href="telecharger.html">Télécharger</a><a href="https://github.com/derka1385/lueur">Code</a></nav>
   </div>
 </footer>
-
-<script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- The lamp demo ---------- */
-  const stage = document.getElementById('stage');
-  const layers = ['pDim', 'pLit', 'pNeon'].map(id => document.getElementById(id));
-  const passage = [
-    ['# ', 'h'], ['La mémoire chez Bergson\n\n', 'h'],
-    ['Pour Bergson, '], ['la mémoire n\'est pas un tiroir', 'bleu'], [' où l\'on range des souvenirs. Elle est la durée elle-même : ce qui fait que le passé continue d\'agir dans le présent.\n\n'],
-    ['Bergson distingue '], ['la mémoire-habitude', 'jaune'], [', qui répète un geste appris, et '], ['la mémoire pure', 'rouge'], [', qui garde chaque moment dans ce qu\'il a d\'unique.\n\n'],
-    ['Quand j\'écris ce devoir, je ne fais pas que juxtaposer des idées : je les '], ['tisse', 'b'], [' ensemble. '], ['Le passé ne s\'efface pas, il se prolonge.', 'vert'], [' C\'est pourquoi chaque phrase que j\'écris garde un peu de lumière.'],
-  ];
-  // Flatten to characters with their style; '# ' marks a heading and is never shown, like in the app.
-  const script = [];
-  for (const [t, k] of passage) {
-    if (t === '# ') continue;
-    for (const ch of t) script.push({ ch, k: k || null });
-  }
-  let text = [];        // what is on the page: {ch, k}
-  let charW = 10, lineH = 34, cols = 60, colX = 0;
-
-  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  function measure() {
-    const small = innerWidth < 640;
-    const fs = small ? 14.5 : 17;
-    lineH = small ? 30 : 34;
-    stage.style.setProperty('--fs', fs + 'px');
-    stage.style.setProperty('--lh', lineH + 'px');
-    const probe = document.createElement('span');
-    probe.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:400 ${fs}px var(--machine)`;
-    probe.textContent = 'M'.repeat(50);
-    stage.appendChild(probe);
-    charW = probe.getBoundingClientRect().width / 50;
-    probe.remove();
-    const colW = Math.min(660, stage.clientWidth - 40);
-    cols = Math.max(20, Math.floor(colW / charW));
-    colX = Math.round((stage.clientWidth - cols * charW) / 2);
-    stage.style.setProperty('--col-x', colX + 'px');
-    stage.style.setProperty('--col-w', (cols * charW) + 'px');
-  }
-  // Word wrap into lines of indices.
-  function wrap() {
-    const lines = [[]];
-    let i = 0;
-    while (i < text.length) {
-      if (text[i].ch === '\n') { lines.push([]); i++; continue; }
-      let j = i;
-      while (j < text.length && text[j].ch !== ' ' && text[j].ch !== '\n') j++;
-      while (j < text.length && text[j].ch === ' ') j++;
-      const word = [];
-      for (let k = i; k < j; k++) word.push(k);
-      let line = lines[lines.length - 1];
-      const visible = word.filter(k => text[k].ch !== ' ').length;
-      if (line.length && line.length + visible > cols) { lines.push([]); line = lines[lines.length - 1]; }
-      for (const k of word) line.push(k);
-      i = j;
-    }
-    return lines;
-  }
-  function render(glide) {
-    const lines = wrap();
-    const htmlFor = (layer) => lines.map(line => {
-      let out = '', run = '', cls = null;
-      const flush = () => { if (run) out += cls ? `<span class="${cls}">${esc(run)}</span>` : (layer === 2 ? `<span class="g">${esc(run)}</span>` : esc(run)); run = ''; };
-      for (const k of line) {
-        const st = text[k].k;
-        let c = null;
-        if (st === 'h' || st === 'b') c = 'b';
-        else if (st) c = `n c-${st}`;
-        if (layer === 2 && c === 'b') c = 'g';
-        if (c !== cls) { flush(); cls = c; }
-        run += text[k].ch;
-      }
-      flush();
-      return `<div class="line">${out || ' '}</div>`;
-    }).join('');
-    layers.forEach((el, i) => { el.innerHTML = htmlFor(i); });
-    // Caret: after the last character (on a fresh line after a newline).
-    let L = lines.length - 1, C = lines[L].length;
-    while (C > 0 && text[lines[L][C - 1]].ch === ' ' && C > cols) C--;
-    const railY = Math.round(stage.clientHeight * 0.5);
-    stage.style.setProperty('--rail-y', railY + 'px');
-    const py = railY - 16 - (L + 1) * lineH;
-    const lx = colX + Math.min(C, cols) * charW;
-    stage.classList.toggle('glide', !!glide && !reduce);
-    stage.style.setProperty('--py', py + 'px');
-    stage.style.setProperty('--lx', lx + 'px');
-    stage.style.setProperty('--ay', (railY - 14) + 'px');
-    render.lastLine = L;
-  }
-
-  let auto = true, pos = 0, timer = 0;
-  function step() {
-    if (!auto) return;
-    if (pos >= script.length) { timer = setTimeout(restart, 5200); return; }
-    const before = render.lastLine;
-    text.push(script[pos++]);
-    render(false);
-    if (render.lastLine !== before) render(true);
-    const ch = script[pos - 1].ch;
-    const d = ch === '\n' ? 380 : /[.,:;]/.test(ch) ? 220 : ch === ' ' ? 55 : 30 + Math.random() * 55;
-    timer = setTimeout(step, d);
-  }
-  function restart() {
-    if (!auto) return;
-    layers.forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' }));
-    setTimeout(() => { text = []; pos = 0; render(true); step(); }, 560);
-  }
-  function takeOver() {
-    if (!auto) return;
-    auto = false; clearTimeout(timer);
-    if (pos < script.length) { text = script.slice(); pos = script.length; }
-    text.push({ ch: '\n', k: null }, { ch: '\n', k: null });
-    render(true);
-  }
-  stage.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    let changed = false, before = render.lastLine;
-    if (e.key.length === 1) { takeOver(); text.push({ ch: e.key, k: null }); changed = true; }
-    else if (e.key === 'Enter') { takeOver(); text.push({ ch: '\n', k: null }); changed = true; }
-    else if (e.key === 'Backspace') { takeOver(); text.pop(); changed = true; }
-    if (changed) { e.preventDefault(); render(false); if (render.lastLine !== before) render(true); }
-  });
-  stage.addEventListener('pointerdown', () => stage.focus({ preventScroll: true }));
-
-  measure();
-  if (reduce) { text = script.slice(); render(false); }
-  else { render(false); setTimeout(step, 700); }
-  let rt = 0;
-  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { measure(); render(false); }, 80); });
-
-  /* ---------- Light levels (screenshots) ---------- */
-  const shots = document.querySelectorAll('#shots img');
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.seg button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-    shots.forEach((img, i) => img.setAttribute('aria-hidden', String(i !== +b.dataset.shot)));
-  }));
-
-  /* ---------- Neon bar ---------- */
-  const hl = document.getElementById('hl');
-  document.querySelectorAll('.bar button').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.fmt) {
-      const on = hl.classList.toggle(b.dataset.fmt);
-      b.setAttribute('aria-pressed', String(on));
-      return;
-    }
-    const n = b.dataset.neon;
-    hl.className = hl.className.replace(/\bc-\w+/g, '').replace(/\boff\b/, '').trim();
-    if (n === 'off') hl.classList.add('off'); else hl.classList.add('c-' + n);
-  }));
-
-  /* ---------- The four sounds (same synthesis as the app) ---------- */
-  let ctx, gain, src, playing = null;
-  function render_noise(kind, seconds) {
-    const rate = ctx.sampleRate, n = Math.round(rate * seconds);
-    const buf = ctx.createBuffer(2, n, rate);
-    for (let c = 0; c < 2; c++) {
-      const out = buf.getChannelData(c);
-      let seed = c ? 0x85EBCA6B : 0x9E3779B9;
-      const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
-      let brown = 0, b0 = 0, b1 = 0, b2 = 0, soft = 0, air = 0, hiss = 0, drop = 0, tone = 0, last = 0;
-      for (let i = 0; i < n; i++) {
-        const w = rnd() * 2 - 1;
-        const ph = i / n, cc = .5 - .5 * Math.cos(2 * Math.PI * ph), swell = cc * cc * (3 - 2 * cc);
-        brown = (brown + .02 * w) / 1.02;
-        b0 = .99765 * b0 + w * .0990460; b1 = .96300 * b1 + w * .2965164; b2 = .57000 * b2 + w * 1.0526913;
-        const pink = (b0 + b1 + b2 + w * .1848) * .11;
-        let v;
-        if (kind === 0) v = brown * 3.2;
-        else if (kind === 1) {
-          soft += .3 * (pink - soft); hiss += .1 * (w - hiss);
-          const gust = .8 + .2 * swell;
-          if (rnd() < .00095 * gust * (48000 / rate)) { drop = .12 + .4 * rnd(); tone = .25 + .5 * rnd(); }
-          drop *= .9955; last += tone * (w - last);
-          v = soft * 1.25 * gust + (w - hiss) * .035 + last * drop * .9;
-        } else if (kind === 3) { air += .22 * (w - air); soft += .22 * (air - soft); v = soft * .65; }
-        else { soft += .18 * (pink - soft); v = brown * 2.5 * (.35 + .65 * swell) + soft * .8 * swell * swell; }
-        out[i] = Math.max(-1, Math.min(1, v));
-      }
-    }
-    return buf;
-  }
-  const buttons = document.querySelectorAll('.listen button');
-  buttons.forEach(b => b.addEventListener('click', () => {
-    const kind = +b.dataset.noise;
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (!gain) { gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); }
-    const t = ctx.currentTime;
-    if (src) { const old = src; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(0, t, .15); setTimeout(() => old.stop(), 500); src = null; }
-    buttons.forEach(o => o.setAttribute('aria-pressed', 'false'));
-    if (playing === kind) { playing = null; return; }
-    playing = kind;
-    b.setAttribute('aria-pressed', 'true');
-    setTimeout(() => {
-      if (playing !== kind) return;
-      src = ctx.createBufferSource();
-      src.buffer = render_noise(kind, kind === 2 ? 10.5 : 12);
-      src.loop = true; src.connect(gain); src.start();
-      gain.gain.cancelScheduledValues(ctx.currentTime);
-      gain.gain.setTargetAtTime(.45, ctx.currentTime, .45);
-    }, src ? 0 : 0);
-  }));
-
-  /* ---------- The song on the rail ---------- */
-  const music = document.getElementById('music'), song = document.getElementById('song');
-  const title = 'Gymnopédie n° 1 — Erik Satie';
-  let p = .18;
-  music.style.setProperty('--p', (p * 100) + '%');
-  const typeTitle = () => {
-    let i = 0; song.textContent = '';
-    const tick = () => { song.textContent = title.slice(0, ++i); if (i < title.length) setTimeout(tick, 32); };
-    reduce ? (song.textContent = title) : tick();
-  };
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { typeTitle(); o.disconnect(); } }, { threshold: .6 }).observe(music);
-  if (!reduce) setInterval(() => { p = (p + .0025) % 1; music.style.setProperty('--p', (p * 100) + '%'); }, 500);
-})();
-</script>
 </body>
 </html>
