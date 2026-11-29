@@ -1,0 +1,54 @@
+{
+  "courses" : [
+    {
+      "id" : "FA9D6E36-FCD0-4749-9775-730C0022B8A8",
+      "name" : "Philosophie"
+    },
+    {
+      "id" : "70D90EB8-78F8-46A4-80B5-CF4180F19702",
+      "name" : "Histoire"
+    },
+    {
+      "id" : "B0E95BAB-ABDF-4A5D-8A26-56CF3E54194C",
+      "name" : "Littérature"
+    }
+  ],
+  "currentID" : "3D3616C9-F819-415C-A611-66BAAA98C6EB",
+  "docs" : [
+    {
+      "courseID" : "FA9D6E36-FCD0-4749-9775-730C0022B8A8",
+      "created" : "2026-11-28T16:40:00Z",
+      "id" : "3D3616C9-F819-415C-A611-66BAAA98C6EB",
+      "modified" : "2026-11-28T21:38:00Z",
+      "text" : "# La mémoire chez Bergson\n\n## I. La durée, pas l'horloge\n\nPour Bergson, ==la mémoire n'est pas un tiroir== où l'on range des souvenirs. Elle est la durée elle-même : ce qui fait que le passé continue d'agir dans le présent.\n\nLe temps de l'horloge se découpe en instants égaux. Le temps vécu, lui, ne se découpe pas : il se prolonge, comme une mélodie dont chaque note retient les précédentes.\n\n## II. Deux mémoires\n\nBergson distingue =={j}la mémoire-habitude==, qui répète un geste appris, et =={r}la mémoire pure==, qui garde chaque moment dans ce qu'il a d'unique.\n\nQuand j'écris ce devoir, je ne fais pas que juxtaposer des idées : je les **tisse** ensemble. =={v}Le passé ne s'efface pas, il se prolonge.== C'est pourquoi"
+    },
+    {
+      "courseID" : "FA9D6E36-FCD0-4749-9775-730C0022B8A8",
+      "created" : "2026-11-26T03:00:00Z",
+      "id" : "57CD42A2-770F-4AF2-A44A-5309174B28D0",
+      "modified" : "2026-11-26T04:40:00Z",
+      "text" : "# Le temps vécu\n\nNotes de cours du 14 novembre.\n\n==Durée== : continuité qualitative, sans parties extérieures les unes aux autres."
+    },
+    {
+      "courseID" : "70D90EB8-78F8-46A4-80B5-CF4180F19702",
+      "created" : "2026-11-22T15:40:00Z",
+      "id" : "F9D217AE-ED45-4775-BB90-ED03A52FBE1B",
+      "modified" : "2026-11-27T20:40:00Z",
+      "text" : "# La révolution industrielle en Angleterre\n\n## Introduction\n\nEntre 1760 et 1840, l'Angleterre change de visage."
+    },
+    {
+      "courseID" : "70D90EB8-78F8-46A4-80B5-CF4180F19702",
+      "created" : "2026-11-20T13:40:00Z",
+      "id" : "36238517-59D7-454D-8AA5-7F5382ADA95B",
+      "modified" : "2026-11-21T06:20:00Z",
+      "text" : "# Commentaire : discours de Jaurès\n\nLe 25 juillet 1914, à Vaise, Jaurès parle de la guerre qui vient."
+    },
+    {
+      "courseID" : "B0E95BAB-ABDF-4A5D-8A26-56CF3E54194C",
+      "created" : "2026-11-15T00:20:00Z",
+      "id" : "CB1EAF9D-1676-4CF1-85FD-5A18123906F2",
+      "modified" : "2026-11-17T19:00:00Z",
+      "text" : "# Baudelaire, Le Spleen de Paris\n\nLa prose poétique : =={m}une musique sans rythme et sans rime==."
+    }
+  ]
+}
