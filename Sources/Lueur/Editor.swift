@@ -6,6 +6,8 @@ final class PaperTextView: NSTextView {
     var typewriter = true
     var onKey: (() -> Void)?
     var onEscape: (() -> Bool)?
+    /// Every key press, before it types (the typewriter sounds).
+    var onPress: ((NSEvent) -> Void)?
     /// Asks for the formatting bar over the current selection.
     var onSelectionBar: (() -> Void)?
     /// A plain click put the caret here (used to open a spelling suggestion under the word).
@@ -38,6 +40,7 @@ final class PaperTextView: NSTextView {
 
     override func keyDown(with event: NSEvent) {
         NSCursor.setHiddenUntilMouseMoves(true)
+        onPress?(event)
         if event.keyCode == 36, event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty, onReturn?() == true { return }
         onKey?()
         super.keyDown(with: event)
@@ -264,6 +267,7 @@ struct Editor: NSViewRepresentable {
         tv.textStorage?.delegate = c
         tv.onKey = { [weak state] in if state?.typing == false { state?.typing = true } }
         tv.onEscape = { [weak state] in state?.closeOverlays() ?? false }
+        tv.onPress = { [weak state] e in if let s = Typewriter.stroke(for: e) { state?.typewriter.play(s) } }
         tv.onSelectionBar = { [weak c] in c?.showSelectionBar() }
         tv.onCaretClick = { [weak c] at in c?.openSuggestion(at: at); c?.carryClick(at: at) }
         tv.onReturn = { [weak c] in c?.acceptOpenSuggestion() ?? false }
@@ -298,11 +302,50 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
 
     init(state: AppState) { self.state = state }
 
-    // MARK: Spelling suggestions (dotted ember underline; nothing changes until you accept)
+    // MARK: Spelling suggestions (a small red neon around the word; nothing changes until you accept)
 
     private(set) var suggestions: [Suggestion] = [] { didSet { state.faults = suggestions.count } }
     private var ignored: Set<String> = []
     private var proofTask: Task<Void, Never>?
+
+    /// Checks the paragraph's words at once, French or English, like Word: a wrong word lights up as soon as
+    /// it's finished. Cheap (the macOS dictionary), so it runs on every edit and caret move.
+    func spell(paragraph: NSRange) {
+        guard state.proof.enabled, let tv = text else { return }
+        let all = tv.string as NSString
+        guard NSMaxRange(paragraph) <= all.length else { return }
+        let text = all.substring(with: paragraph)
+        let lang = Proofreader.language(of: text, document: all as String)
+        let found = Proofreader.misspelled(in: text, language: lang, skipEnd: tv.selectedRange().location - paragraph.location)
+            .filter { !ignored.contains($0.1 + "→" + $0.2) }
+            .map { Suggestion(range: NSRange(location: $0.0.location + paragraph.location, length: $0.0.length), original: $0.1, replacement: $0.2, spelling: true) }
+        let kept = suggestions.filter { s in
+            if s.spelling { return NSIntersectionRange(s.range, paragraph).length == 0 && !NSLocationInRange(s.range.location, paragraph) }
+            return !found.contains { NSIntersectionRange($0.range, s.range).length > 0 }
+        }
+        let next = kept + found
+        if next.map(\.range) != suggestions.map(\.range) || next.map(\.replacement) != suggestions.map(\.replacement) {
+            suggestions = next
+            mark()
+        }
+    }
+
+    func spellAll() {
+        guard let tv = text else { return }
+        let s = tv.string as NSString
+        var location = 0
+        while location < s.length {
+            let para = s.paragraphRange(for: NSRange(location: location, length: 0))
+            spell(paragraph: para)
+            location = NSMaxRange(para)
+        }
+    }
+
+    private func spellCaretParagraph() {
+        guard let tv = text else { return }
+        let s = tv.string as NSString
+        spell(paragraph: s.paragraphRange(for: NSRange(location: min(tv.selectedRange().location, s.length), length: 0)))
+    }
 
     /// After a pause in typing, reads the finished sentences of the paragraph under the caret.
     func scheduleProof() {
@@ -334,8 +377,10 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
     }
 
     private func proofread(paragraph: NSRange) async {
-        guard let tv = text else { return }
+        guard let tv = text, NSMaxRange(paragraph) <= (tv.string as NSString).length else { return }
         let text = (tv.string as NSString).substring(with: paragraph)
+        // The model was trained on French only.
+        guard Proofreader.language(of: text, document: tv.string) == "fr" else { return }
         var found: [Suggestion] = []
         for (sentence, r) in Proofreader.sentences(in: text) {
             guard let fixed = await state.proof.correct(sentence), fixed != sentence,
@@ -345,22 +390,15 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
         }
         // The text may have moved on while the model was answering: keep only what still matches.
         let now = tv.string as NSString
-        found = found.filter { NSMaxRange($0.range) <= now.length && now.substring(with: $0.range) == $0.original }
-        suggestions = suggestions.filter { NSIntersectionRange($0.range, paragraph).length == 0 } + found
+        let spelled = suggestions.filter(\.spelling)
+        found = found.filter { f in NSMaxRange(f.range) <= now.length && now.substring(with: f.range) == f.original
+            && !spelled.contains { NSIntersectionRange($0.range, f.range).length > 0 } }
+        suggestions = suggestions.filter { $0.spelling || NSIntersectionRange($0.range, paragraph).length == 0 } + found
         mark()
     }
 
-    /// Shows suggestions as a dotted ember underline (temporary attributes: never saved, never undone).
-    private func mark() {
-        guard let tv = text, let lm = tv.layoutManager else { return }
-        let all = NSRange(location: 0, length: (tv.string as NSString).length)
-        lm.removeTemporaryAttribute(.underlineStyle, forCharacterRange: all)
-        lm.removeTemporaryAttribute(.underlineColor, forCharacterRange: all)
-        for s in suggestions where NSMaxRange(s.range) <= all.length {
-            lm.addTemporaryAttributes([.underlineStyle: NSUnderlineStyle.single.rawValue | NSUnderlineStyle.patternDot.rawValue,
-                                       .underlineColor: Ink.ember], forCharacterRange: s.range)
-        }
-    }
+    /// Suggestions are drawn by the light overlay (a red neon per word), placed in updateHighlights.
+    private func mark() { updateHighlights() }
 
     /// Edits move suggestions after them and drop the ones they touch.
     private func shiftSuggestions(edited: NSRange, delta: Int) {
@@ -468,6 +506,7 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
         suggestions = []
         state.fix = nil
         holdPage = false
+        spellAll()
         tv.undoManager?.removeAllActions()
         layoutChanged()
         Task { @MainActor in tv.window?.makeFirstResponder(tv) }
@@ -581,6 +620,14 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
             }
         }
         if glows != state.light.highlights { state.light.highlights = glows }
+        var faults: [CGRect] = []
+        for f in suggestions where NSMaxRange(f.range) <= s.length && NSIntersectionRange(f.range, chars).length > 0 {
+            let g = lm.glyphRange(forCharacterRange: f.range, actualCharacterRange: nil)
+            let r = lm.boundingRect(forGlyphRange: g, in: tc)
+            let line = lm.lineFragmentRect(forGlyphAt: g.location, effectiveRange: nil)
+            faults.append(CGRect(x: r.minX + origin.x - 3, y: line.maxY + origin.y - clip.minY - 22, width: r.width + 6, height: 21))
+        }
+        if faults != state.light.faults { state.light.faults = faults }
     }
 
     // MARK: NSTextViewDelegate
@@ -600,6 +647,7 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
         if newParagraph { newParagraph = false; tv.plainTyping() }
         holdPage = false
         scheduleRecenter(animated: true)
+        spellCaretParagraph()
         scheduleProof()
     }
 
@@ -618,6 +666,8 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate {
         let mouse: Set<NSEvent.EventType> = [.leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .otherMouseDown]
         holdPage = NSApp.currentEvent.map { mouse.contains($0.type) } ?? false
         scheduleRecenter(animated: true)
+        // Leaving a word finishes it: check it now rather than at the next keystroke.
+        spellCaretParagraph()
     }
 }
 

@@ -8,7 +8,7 @@ struct LueurApp: App {
 
     init() {
         let args = CommandLine.arguments
-        if args.contains("--selftest") { Markup.selfTest(); exit(0) }
+        if args.contains("--selftest") { Markup.selfTest(); MathReader.selfTest(); exit(0) }
         if let i = args.firstIndex(of: "--icon"), i + 1 < args.count { IconArt.render(to: args[i + 1]); exit(0) }
     }
 
@@ -23,7 +23,7 @@ struct LueurApp: App {
         .commands { LueurCommands(state: state) }
 
         Settings {
-            SettingsView(noise: state.noise, music: state.music, proof: state.proof)
+            SettingsView(noise: state.noise, music: state.music, proof: state.proof, typewriter: state.typewriter)
                 .preferredColorScheme(.dark)
         }
     }
@@ -40,10 +40,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let noise = Noise()
     let music = Music()
     let proof = Proofreader()
+    let mathReader = MathReader()
+    let typewriter = Typewriter()
 
     init() {
         // The noise steps back while your music plays (Réglages › Fond sonore).
         music.onPlayingChange = { [noise] playing in noise.musicPlaying = playing }
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { Pointer.release() }
+        }
+        center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { if self?.math == true { Pointer.hold(over: self?.window) } }
+        }
     }
 
     var library = false
@@ -57,6 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var fix: FixCard?
     var faults = 0
     var help = false
+    /// The shelf in the dark: shown at launch and with ⌘O.
+    var home = true
+    /// The trackpad formula pad (⌥⌘M).
+    var math = false
     var spellcheck = false
     var renaming: UUID?
     var collapsed: Set<UUID> = []
@@ -118,6 +131,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         palette = true
     }
 
+    func showHome() {
+        palette = false
+        help = false
+        library = false
+        fix = nil
+        home = true
+    }
+
+    func leaveHome() {
+        home = false
+        focusEditor()
+    }
+
+    func openMath() {
+        palette = false
+        help = false
+        math = true
+        Pointer.hold(over: window)
+    }
+
+    /// Closes the pad; with a formula, writes it at the caret as one undoable edit.
+    func closeMath(insert formula: String?) {
+        math = false
+        Pointer.release()
+        if let editor, let formula, !formula.isEmpty {
+            editor.replace(editor.selectedRange(), with: formula)
+        }
+        focusEditor()
+    }
+
     func closePalette() {
         palette = false
         focusEditor()
@@ -125,7 +168,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Esc: close the top-most thing. Returns false when nothing was open.
     @discardableResult func closeOverlays() -> Bool {
-        if fix != nil { fix = nil }
+        if math { closeMath(insert: nil) }
+        else if fix != nil { fix = nil }
         else if marker != nil { marker = nil }
         else if palette { closePalette() }
         else if help { help = false }
@@ -179,6 +223,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         var commands: [PaletteItem] = [
             PaletteItem(id: "new", icon: "square.and.pencil", title: "Nouveau devoir", keys: "⌘N") { [unowned self] in newDoc() },
             PaletteItem(id: "course", icon: "folder.badge.plus", title: "Nouvelle matière", keys: "⌘⇧N") { [unowned self] in newCourse() },
+            PaletteItem(id: "home", icon: "books.vertical", title: "Accueil, toutes les matières", keys: "⌘O") { [unowned self] in showHome() },
             PaletteItem(id: "library", icon: "sidebar.left", title: "Bibliothèque", keys: "⌘B") { [unowned self] in library = true },
             PaletteItem(id: "light", icon: level == .jour ? "lightbulb.slash" : "lightbulb",
                         title: lightTitle, detail: lightDetail, keys: "⌘L") { [unowned self] in cycleLight() },
@@ -224,6 +269,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         commands += [
             PaletteItem(id: "spell", icon: "text.badge.checkmark", title: spellcheck ? "Masquer le correcteur" : "Correcteur orthographique",
                         detail: spellcheck ? nil : "souligne les fautes") { [unowned self] in spellcheck.toggle() },
+            PaletteItem(id: "typewriter", icon: typewriter.enabled ? "speaker.slash" : "keyboard", title: typewriter.enabled ? "Couper le son des touches" : "Son de machine à écrire") { [unowned self] in typewriter.enabled.toggle() },
+            PaletteItem(id: "math", icon: "function", title: "Écrire une formule au trackpad", keys: "⌥⌘M") { [unowned self] in openMath() },
             PaletteItem(id: "help", icon: "keyboard", title: "Tous les raccourcis", keys: "⌘/") { [unowned self] in help = true },
             PaletteItem(id: "settings", icon: "slider.horizontal.3", title: "Réglages", detail: "fond sonore, musique", keys: "⌘,") {
                 NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
@@ -283,6 +330,7 @@ struct LueurCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
+            Button("Bibliothèque…") { state.showHome() }.keyboardShortcut("o")
             Button("Nouveau devoir") { state.newDoc() }.keyboardShortcut("n")
             Button("Nouvelle matière") { state.newCourse() }.keyboardShortcut("n", modifiers: [.command, .shift])
             Divider()
@@ -301,6 +349,7 @@ struct LueurCommands: Commands {
             Button("Relire le devoir") { state.proofing?.proofreadAll() }.keyboardShortcut("r", modifiers: [.command, .option])
             Button("Faute suivante") { state.proofing?.openNextSuggestion() }.disabled(state.faults == 0)
             Divider()
+            Button("Formule au trackpad") { state.openMath() }.keyboardShortcut("m", modifiers: [.command, .option])
             Button("Titre") { state.editor?.heading(1) }.keyboardShortcut("1", modifiers: [.command, .option])
             Button("Sous-titre") { state.editor?.heading(2) }.keyboardShortcut("2", modifiers: [.command, .option])
         }

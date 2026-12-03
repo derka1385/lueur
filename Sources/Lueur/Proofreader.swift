@@ -1,4 +1,5 @@
 import AppKit
+import NaturalLanguage
 
 /// A spelling fix the model proposes, in editor coordinates. Nothing is changed until you accept it.
 struct Suggestion: Equatable, Identifiable {
@@ -6,6 +7,8 @@ struct Suggestion: Equatable, Identifiable {
     var range: NSRange
     var original: String
     var replacement: String
+    /// From the macOS dictionary as you type (true), or from the model, once a sentence is finished (false).
+    var spelling = false
 }
 
 /// Spelling suggestions from a small local model (Ollama, `lueur-orthographe`, trained with the
@@ -130,6 +133,31 @@ struct Suggestion: Equatable, Identifiable {
         // A corrector changes a few words; more than a third means the model rewrote the sentence.
         guard changedTokens <= max(3, n / 3) else { return nil }
         return out.filter { $0.original != $0.replacement }
+    }
+
+    /// "fr" or "en", from the paragraph, or from the whole document when the paragraph is too short to tell.
+    static func language(of paragraph: String, document: String) -> String {
+        let r = NLLanguageRecognizer()
+        r.languageConstraints = [.french, .english]
+        r.processString(paragraph.split(separator: " ").count >= 4 ? paragraph : String(document.prefix(3000)))
+        return r.dominantLanguage == .english ? "en" : "fr"
+    }
+
+    /// Words the dictionary of that language doesn't know, each with its first guess (paragraph coordinates).
+    /// The word ending at `skipEnd` is the one being typed: it waits until it's finished.
+    static func misspelled(in paragraph: String, language: String, skipEnd: Int) -> [(NSRange, String, String)] {
+        let sc = NSSpellChecker.shared, ns = paragraph as NSString
+        var out: [(NSRange, String, String)] = [], at = 0
+        while at < ns.length {
+            let r = sc.checkSpelling(of: paragraph, startingAt: at, language: language, wrap: false, inSpellDocumentWithTag: 0, wordCount: nil)
+            guard r.location != NSNotFound, r.length > 0 else { break }
+            at = NSMaxRange(r)
+            if NSMaxRange(r) == skipEnd { continue }
+            if let guess = sc.guesses(forWordRange: r, in: paragraph, language: language, inSpellDocumentWithTag: 0)?.first {
+                out.append((r, ns.substring(with: r), guess))
+            }
+        }
+        return out
     }
 
     /// The model sometimes invents a word (« quarés », « l'artimite »). A fix whose words the macOS

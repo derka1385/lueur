@@ -13,6 +13,9 @@ struct RootView: View {
                 LightOverlay(light: state.light, level: state.level, reduceMotion: reduceMotion)
                 MusicRail(music: state.music, hidden: state.level == .jour)
                 Footer(state: state)
+                MathButton(state: state)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(.top, 14).padding(.trailing, 18)
                 if let p = state.marker {
                     SelectionBar(state: state).position(p)
                 }
@@ -37,6 +40,17 @@ struct RootView: View {
                 Scrim { state.help = false }
                 HelpCard().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            // A short entrance: the pointer stops here, so the change of mode has to be seen.
+            if state.math {
+                // No click closes it: the trackpad click is part of drawing. Esc or Return.
+                Color.black.opacity(0.55).transition(.opacity)
+                MathPadView(state: state, reader: state.mathReader)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity))
+            }
+            if state.home {
+                HomeView(state: state).transition(.opacity)
+            }
             if state.palette {
                 Scrim { state.closePalette() }
                 Palette(state: state)
@@ -49,6 +63,8 @@ struct RootView: View {
         .background(WindowReader { state.attach($0) })
         .animation(.spring(response: 0.3, dampingFraction: 1), value: state.library)
         .animation(.spring(response: 0.3, dampingFraction: 1), value: state.plan)
+        .animation(.spring(response: 0.25, dampingFraction: 1), value: state.math)
+        .animation(.easeOut(duration: 0.28), value: state.home)
         .animation(.easeOut(duration: 0.3), value: state.music.track)
         .onAppear { state.installMonitors() }
     }
@@ -74,13 +90,6 @@ struct Footer: View {
             Handle { state.showPalette() }
             HStack(spacing: 14) {
                 NowPlaying(music: state.music)
-                if state.faults > 0 {
-                    Button { state.proofing?.openNextSuggestion() } label: {
-                        Text("\(state.faults) à corriger").foregroundStyle(Color.ember.opacity(0.85))
-                    }
-                    .buttonStyle(.plain)
-                    .help("Ouvrir la faute suivante")
-                }
                 if state.store.saveFailed {
                     Text("non enregistré").foregroundStyle(Color.ember)
                 } else if state.noise.on {
@@ -156,6 +165,31 @@ struct IconButton: View {
         .onHover { hover = $0 }
         .help(help)
         .accessibilityLabel(help)
+    }
+}
+
+/// Top right: opens the trackpad formula pad. Fades back while you type, like the window buttons.
+struct MathButton: View {
+    let state: AppState
+    @State private var hover = false
+
+    var body: some View {
+        Button { state.openMath() } label: {
+            HStack(spacing: 8) {
+                Text("ƒ(x)").font(.type(14, bold: true)).foregroundStyle(Color.lampHi)
+                Text("Maths").font(.type(13)).foregroundStyle(Color.paper.opacity(hover ? 0.95 : 0.7))
+                Text("⌥⌘M").font(.type(11)).foregroundStyle(Color.paper.opacity(0.35))
+            }
+            .padding(.horizontal, 14).frame(height: 32)
+            .background(Capsule().fill(Color.white.opacity(hover ? 0.09 : 0.05)))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.1)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
+        .onHover { hover = $0 }
+        .opacity(state.typing ? 0.15 : 1)
+        .animation(.easeOut(duration: 0.2), value: state.typing)
+        .help("Écrire une formule au trackpad")
     }
 }
 
@@ -558,6 +592,7 @@ struct HelpCard: View {
         ("⌘B", "bibliothèque"),
         ("⌘L", "agrandir la lumière, plein jour, lampe"),
         ("⌘⇧L", "plan du devoir"),
+        ("⌘O", "accueil, toutes les matières"),
         ("⌘N", "nouveau devoir"),
         ("⌘⇧N", "nouvelle matière"),
         ("clic à 2 doigts", "gras, italique, néons"),
@@ -565,6 +600,7 @@ struct HelpCard: View {
         ("⌥⌘B  ⌘I", "gras, italique"),
         ("⌥⌘1  ⌥⌘2", "titre, sous-titre"),
         ("⌘F", "chercher dans le devoir"),
+        ("⌥⌘M", "écrire une formule au trackpad"),
         ("⌥⌘R", "relire l'orthographe du devoir"),
         ("⌘⇧B", "bruit de fond"),
         ("⌥⌘=  ⌥⌘−", "plus fort, moins fort"),

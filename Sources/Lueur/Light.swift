@@ -6,6 +6,8 @@ import SwiftUI
     /// True when the next move of `x` is a carriage return or a jump (animate it with the page); false while typing.
     var glide = false
     var highlights: [Glow] = []
+    /// Words to check (spelling): a small red neon around each, in overlay coordinates.
+    var faults: [CGRect] = []
 }
 
 /// The carriage return: the page scroll (AppKit) and the lamp's glide (SwiftUI) share this exact curve and duration.
@@ -24,6 +26,7 @@ let apexLift: CGFloat = 14
 extension Color {
     static let paper = Color(red: 0.90, green: 0.91, blue: 0.93)
     static let lamp = Color(red: 0.69, green: 0.78, blue: 0.96)
+    static let neonRed = Color(red: 1, green: 0.27, blue: 0.33)
     static let lampHi = Color(red: 0.80, green: 0.86, blue: 0.99)
     static let glow = Color(red: 0.60, green: 0.73, blue: 1.0)
     static let panel = Color(red: 0.035, green: 0.039, blue: 0.047)
@@ -210,6 +213,17 @@ struct LightOverlay: View {
                     }
                     .position(x: g.rect.midX, y: g.rect.midY)
                     .blendMode(.plusLighter)
+                }
+
+                // Spelling: a thin red tube around the word and a soft glow, not a fill: the word stays readable.
+                ForEach(Array(light.faults.enumerated()), id: \.offset) { _, r in
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .strokeBorder(Color.neonRed.opacity(0.9), lineWidth: 1)
+                        .frame(width: r.width, height: r.height)
+                        .shadow(color: Color.neonRed.opacity(0.9), radius: 3)
+                        .shadow(color: Color.neonRed.opacity(0.45), radius: 9)
+                        .position(x: r.midX, y: r.midY)
+                        .blendMode(.plusLighter)
                 }
 
                 Rail()
