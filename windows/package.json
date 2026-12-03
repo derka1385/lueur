@@ -1,0 +1,15 @@
+{
+  "name": "lueur",
+  "productName": "Lueur",
+  "version": "1.0.0",
+  "description": "Une machine à écrire de nuit.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "pack": "electron-packager . Lueur --platform=win32 --arch=x64 --out=../build/windows --overwrite --app-copyright=Lueur"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.1"
+  }
+}

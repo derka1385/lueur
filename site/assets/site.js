@@ -5,6 +5,15 @@
   const gsap = window.gsap, ST = window.ScrollTrigger;
   const motion = !reduce && !!gsap && !!ST;
   root.classList.add('js', motion ? 'motion' : 'motion-off');
+
+  /* ---------- On Windows, the lit download is the Windows one, and it comes first ---------- */
+  if (/Windows/i.test(navigator.userAgent)) {
+    document.querySelectorAll('.btn[data-os], .platform[data-os] .btn').forEach(b => {
+      const win = (b.dataset.os ?? b.closest('.platform').dataset.os) === 'win';
+      b.classList.toggle('lamp', win); b.classList.toggle('ghost', !win);
+      if (win && b.dataset.os) b.parentElement.prepend(b);
+    });
+  }
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Télécharger — Lueur</title>
-<meta name="description" content="Télécharger Lueur pour macOS 15 et plus, Apple silicon et Intel. Gratuite, sans compte, sans réseau.">
+<meta name="description" content="Télécharger Lueur pour macOS 15 et plus ou Windows 10 et 11. Gratuite, sans compte, sans réseau.">
 <meta property="og:title" content="Télécharger Lueur">
 <meta property="og:image" content="https://derka1385.github.io/lueur/img/og.jpg">
 <meta name="theme-color" content="#000000">
@@ -31,24 +31,37 @@
   <header class="wrap dl-hero">
     <img class="icon" src="img/icone.webp" alt="L'icône de Lueur : une lampe sur un rail éclaire quatre lignes tapées." width="168" height="168">
     <h1 class="title">Télécharger Lueur.</h1>
-    <p class="lead" data-reveal>Gratuite, sans compte, sans réseau. Tes devoirs restent sur ton Mac.</p>
-    <div class="ctas" data-reveal>
-      <a class="btn lamp" href="Lueur.zip" download>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Télécharger Lueur.zip
-      </a>
-      <a class="btn ghost" href="https://github.com/derka1385/lueur">Voir le code</a>
+    <p class="lead" data-reveal>Gratuite, sans compte, sans réseau. Tes devoirs restent sur ton ordinateur.</p>
+    <div class="platforms" data-reveal>
+      <div class="platform" data-os="mac">
+        <h2>Mac</h2>
+        <p>Tout Lueur, avec la relecture et les formules au trackpad, calculées sur ton Mac.</p>
+        <a class="btn lamp" href="Lueur.zip" download><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg> Télécharger pour macOS</a>
+        <div class="specs"><span>macOS 15 ou plus</span><span>Apple silicon et Intel</span><span>2,1 Mo</span></div>
+      </div>
+      <div class="platform" data-os="win" id="windows">
+        <h2>Windows</h2>
+        <p>La lampe, la bibliothèque et les sons de frappe. Sans l'IA pour l'instant : le correcteur de Windows souligne les fautes, en français et en anglais.</p>
+        <a class="btn ghost" href="https://github.com/derka1385/lueur/releases/download/windows-1.0/Lueur-Windows.zip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg> Télécharger pour Windows</a>
+        <div class="specs"><span>Windows 10 et 11</span><span>64 bits</span><span>146 Mo</span></div>
+      </div>
     </div>
-    <div class="specs" data-reveal><span>Version 1.0</span><span>macOS 15 ou plus</span><span>Apple silicon et Intel</span><span>1,6 Mo</span></div>
+    <p class="also"><a href="https://github.com/derka1385/lueur">Voir le code</a> · Version 1.0</p>
   </header>
 
   <section class="chapter" aria-labelledby="install">
     <div class="wrap">
-      <h2 class="title" id="install" style="margin:0 auto 40px;max-width:860px" data-reveal>Installer, en trois gestes.</h2>
+      <h2 class="title" id="install" style="margin:0 auto 40px;max-width:860px" data-reveal>Installer sur Mac, en trois gestes.</h2>
       <ol class="install" style="list-style:none;padding:0">
         <li class="istep" data-reveal><kbd class="k">1</kbd><div><h3>Ouvre Lueur.zip</h3><p>Le fichier se décompresse tout seul dans tes Téléchargements. Glisse <b>Lueur</b> dans ton dossier Applications.</p></div></li>
         <li class="istep" data-reveal><kbd class="k">2</kbd><div><h3>Autorise le premier lancement</h3><p>Lueur n'est pas signée par Apple, alors macOS demande ton accord une fois. Ouvre <b>Réglages Système › Confidentialité et sécurité</b>, descends jusqu'à Lueur et clique sur <b>Ouvrir quand même</b>. Ou, dans le Terminal : <code>xattr -dr com.apple.quarantine /Applications/Lueur.app</code></p></div></li>
         <li class="istep" data-reveal><kbd class="k">3</kbd><div><h3>Écris</h3><p>La page d'accueil t'explique les gestes en une minute. Efface-la quand tu veux, ou appuie sur <b>⌘N</b> et commence.</p></div></li>
+      </ol>
+      <h2 class="title" id="install-win" style="margin:96px auto 40px;max-width:860px" data-reveal>Installer sur Windows.</h2>
+      <ol class="install" style="list-style:none;padding:0">
+        <li class="istep" data-reveal><kbd class="k">1</kbd><div><h3>Extrais Lueur-Windows.zip</h3><p>Clic droit sur le fichier, <b>Extraire tout…</b>, puis range le dossier <b>Lueur</b> où tu veux, par exemple dans Documents. Épingle <b>Lueur.exe</b> à la barre des tâches pour l'ouvrir d'un clic.</p></div></li>
+        <li class="istep" data-reveal><kbd class="k">2</kbd><div><h3>Passe l'écran bleu de Windows</h3><p>Lueur n'est pas signée, alors Windows SmartScreen la retient au premier lancement. Clique sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>. Windows ne le redemandera plus.</p></div></li>
+        <li class="istep" data-reveal><kbd class="k">3</kbd><div><h3>Écris</h3><p>Les raccourcis s'écrivent avec <b>Ctrl</b> : <b>Ctrl N</b> un devoir, <b>Ctrl O</b> la bibliothèque, <b>Ctrl L</b> la lumière, <b>F1</b> tout le reste. Clic droit sur un mot souligné pour le corriger.</p></div></li>
       </ol>
     </div>
   </section>
@@ -61,7 +74,9 @@
         <details data-reveal><summary>Est-ce que Lueur envoie quelque chose sur Internet ?</summary><p>Non. Lueur n'a pas de compte et ne se connecte à rien. Le fond sonore est calculé sur ton Mac. Pour suivre ta musique, elle écoute les annonces que Spotify et Musique font déjà à tout le système, sur ton Mac.</p></details>
         <details data-reveal><summary>Où sont mes devoirs ? Comment les sauvegarder ?</summary><p>Dans <code>~/Library/Application Support/Lueur/</code>, enregistrés en continu avec une copie de secours à chaque lancement. Time Machine les sauvegarde avec le reste de ton Mac. Pour rendre un devoir, <b>⌘E</b> l'exporte en PDF ou en Word.</p></details>
         <details data-reveal><summary>Je peux importer mes devoirs dans Notion ?</summary><p>Oui : exporte en Markdown (<b>⌘E</b>), puis importe le fichier dans Notion ou Obsidian. Les titres, le gras, l'italique et les surlignages suivent.</p></details>
-        <details data-reveal><summary>Ça marche sur iPad, iPhone ou Windows ?</summary><p>Non, Lueur est une app Mac, pour macOS 15 et plus.</p></details>
+        <details data-reveal><summary>Qu'est-ce qui manque sur Windows ?</summary><p>L'IA : la relecture du devoir entier et les formules au trackpad tournent avec des modèles sur ton Mac, et ne sont pas encore sur Windows. Le surlignage néon, le plan et l'export Word viendront aussi. Le reste est là : la lampe, la grande lampe et le plein jour, la bibliothèque par matière, les sons de frappe, l'export PDF et Markdown.</p></details>
+        <details data-reveal><summary>Où sont mes devoirs sur Windows ?</summary><p>Dans <code>%APPDATA%\Lueur\bibliotheque.json</code>, enregistrés en continu avec une copie de secours à chaque lancement.</p></details>
+        <details data-reveal><summary>Ça marche sur iPad ou iPhone ?</summary><p>Non, Lueur existe pour Mac et pour Windows.</p></details>
         <details data-reveal><summary>Je peux compiler Lueur moi-même ?</summary><p>Oui, le code est sur GitHub. Il suffit des Command Line Tools d'Apple : <code>scripts/build.sh</code> compile pour Apple silicon et Intel, vérifie le balisage, les exports et les niveaux sonores, et dessine l'icône.</p></details>
       </div>
     </div>

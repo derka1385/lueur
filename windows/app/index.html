@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:">
+<title>Lueur</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="drag" aria-hidden="true"></div>
+
+<main id="writer" data-light="0">
+  <div id="page"><textarea id="ta" spellcheck="true" lang="fr" aria-label="Devoir"></textarea></div>
+  <div id="dark" aria-hidden="true"></div>
+  <div id="beam" aria-hidden="true"><i></i></div>
+  <div id="rail" class="rail" aria-hidden="true"></div>
+  <div id="lamp" class="lamp" aria-hidden="true"><b></b></div>
+  <div id="count" class="meta"></div>
+  <div id="status" class="meta"></div>
+  <div id="handle" class="meta">F1  raccourcis</div>
+</main>
+
+<section id="home" hidden aria-label="Bibliothèque">
+  <div class="hello"><h1 id="greet"></h1><p id="sub"></p></div>
+  <div id="hbeam" aria-hidden="true"><i></i></div>
+  <div id="shelves"></div>
+  <div id="hrail" class="rail" aria-hidden="true"></div>
+  <div id="hlamp" class="lamp" aria-hidden="true"><b></b></div>
+  <p id="hints" class="meta"></p>
+</section>
+
+<div id="card" hidden role="dialog"></div>
+<div id="mirror" aria-hidden="true"></div>
+
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

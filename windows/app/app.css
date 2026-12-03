@@ -1,0 +1,109 @@
+/* Lueur for Windows. Same night as the Mac app: pure black, one typewriter face, one lamp. */
+@property --x { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --dark { syntax: '<number>'; inherits: true; initial-value: 0.965; }
+@property --reach { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+:root {
+  --paper: rgb(230 232 237);
+  --lamp: rgb(176 199 245);
+  --lamp-hi: rgb(204 219 252);
+  --glow: rgb(153 186 255);
+  --ember: rgb(237 148 128);
+  --ghost: rgb(255 255 255 / 0.42);
+  --rail: 62vh;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --type: "Courier New", Courier, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--paper); overflow: hidden; }
+body { font: 17px/34px var(--type); -webkit-text-stroke: 0.35px currentColor; -webkit-font-smoothing: antialiased; cursor: default; }
+[hidden] { display: none !important; }
+.drag { position: fixed; inset: 0 0 auto 0; height: 32px; -webkit-app-region: drag; z-index: 50; }
+
+/* ── Writing ───────────────────────────────────────────────────────── */
+#writer { position: fixed; inset: 0; overflow: clip; --x: 50vw; }
+#page { position: absolute; left: 50%; top: 0; width: min(660px, 100vw - 96px); transform: translate(-50%, 0); transition: transform 0.2s var(--ease); will-change: transform; }
+#ta {
+  display: block; width: 100%; min-height: 34px; padding: 0; border: 0; margin: 0; resize: none; overflow: hidden;
+  background: transparent; color: var(--paper); caret-color: var(--lamp-hi);
+  font: inherit; -webkit-text-stroke: inherit; outline: none;
+}
+#ta::selection { background: rgb(153 186 255 / 0.28); }
+
+/* Everything outside the cone and the little puddle on the line sits under the night. */
+#dark {
+  position: absolute; inset: 0; pointer-events: none; background: #000; opacity: var(--dark);
+  -webkit-mask-image:
+    radial-gradient(calc(175px * var(--reach)) calc(260px * var(--reach)) at var(--x) calc(var(--rail) - 112px * var(--reach)), transparent 30%, #000 100%),
+    radial-gradient(150px 34px at var(--x) calc(var(--rail) - 18px), transparent 35%, #000 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  transition: --x 0.26s var(--ease), --dark 0.6s var(--ease), --reach 0.6s var(--ease);
+}
+#beam, #hbeam { position: absolute; pointer-events: none; mix-blend-mode: plus-lighter; filter: blur(24px); transform-origin: 50% 100%; }
+#beam i, #hbeam i { display: block; width: 100%; height: 100%; background: linear-gradient(to top, var(--glow), rgb(153 186 255 / 0)); clip-path: polygon(45% 100%, 55% 100%, 100% 0, 0 0); }
+#beam {
+  width: 330px; height: 240px; left: calc(var(--x) - 165px); top: calc(var(--rail) - 250px); opacity: 0.27;
+  transform: scale(var(--reach)); transition: left 0.26s var(--ease), transform 0.6s var(--ease), opacity 0.6s var(--ease);
+}
+.rail { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.2) 18%, rgb(255 255 255 / 0.2) 82%, transparent); transition: opacity 0.6s var(--ease); }
+#rail { top: var(--rail); }
+.lamp { position: absolute; width: 30px; height: 11px; margin: -5.5px 0 0 -15px; border-radius: 6px; background: linear-gradient(var(--lamp-hi), var(--lamp)); box-shadow: 0 0 14px rgb(153 186 255 / 0.55); }
+.lamp b { position: absolute; left: 50%; top: 50%; width: 2.6px; height: 2.6px; margin: -1.3px; border-radius: 50%; background: rgb(56 71 107); }
+.lamp::before { content: ""; position: absolute; left: 50%; top: -6px; width: 1.6px; height: 7px; margin-left: -0.8px; background: var(--lamp); border-radius: 1px; }
+.lamp::after { content: ""; position: absolute; left: 50%; top: -7px; width: 7px; height: 1.6px; margin-left: -3.5px; background: var(--lamp); border-radius: 1px; }
+#lamp { left: var(--x); top: calc(var(--rail) - 4.3px); transition: left 0.26s var(--ease), top 0.6s var(--ease), opacity 0.6s var(--ease); }
+
+/* Big lamp: the cone grows and the night thins. Day: no night at all. */
+#writer[data-light="1"] { --dark: 0.9; --reach: 2.7; }
+#writer[data-light="1"] #beam { opacity: 0.18; }
+#writer[data-light="2"] { --dark: 0; --reach: 3; }
+#writer[data-light="2"] #beam, #writer[data-light="2"] #rail, #writer[data-light="2"] #lamp { opacity: 0; }
+#writer[data-light="2"] #lamp { top: calc(var(--rail) + 8px); }
+
+.meta { position: absolute; font-size: 12px; line-height: 16px; color: rgb(255 255 255 / 0.42); -webkit-text-stroke: 0; margin: 0; }
+#count { left: 22px; bottom: 22px; }
+#status { right: 22px; bottom: 22px; color: var(--ember); }
+#handle { left: 50%; bottom: 22px; transform: translateX(-50%); white-space: pre; transition: opacity 0.3s ease; }
+#writer.typing #handle { opacity: 0; }
+
+/* ── Library ───────────────────────────────────────────────────────── */
+#home { position: fixed; inset: 0; background: #000; z-index: 10; outline: none; }
+.hello { position: absolute; left: 64px; top: 72px; }
+#greet { margin: 0; height: 30px; font-size: 26px; line-height: 30px; font-weight: 700; color: var(--paper); }
+#sub { margin: 10px 0 0; font-size: 13px; line-height: 18px; color: rgb(230 232 237 / 0.5); }
+#hbeam { opacity: 0.3; transition: left 0.22s var(--ease), transform 0.6s var(--ease), opacity 0.6s var(--ease); }
+#hlamp { transition: left 0.22s var(--ease); }
+.shelf { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; transition: opacity 0.4s ease-out, translate 0.4s ease-out; }
+.row {
+  all: unset; display: flex; align-items: baseline; gap: 10px; height: 38px; line-height: 38px; font-size: 15px; color: var(--paper); cursor: pointer;
+  transition: opacity 0.18s ease-out, color 0.18s ease-out;
+}
+.row span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row small { font-size: 11px; color: rgb(230 232 237 / 0.45); }
+.row.on { color: var(--lamp-hi); font-weight: 700; }
+.row:active { transform: scale(0.98); }
+.label { position: absolute; transform: translateX(-50%); text-align: center; cursor: pointer; padding: 4px 12px; font-size: 13px; line-height: 18px; color: rgb(230 232 237 / 0.35); white-space: nowrap; }
+.label small { display: block; font-size: 11px; color: rgb(230 232 237 / 0.2); }
+.label.on { color: rgb(230 232 237 / 0.95); font-weight: 700; }
+.label.on small { color: rgb(230 232 237 / 0.45); }
+.label input { all: unset; width: 18ch; text-align: center; font-weight: 700; color: var(--lamp-hi); border-bottom: 1px solid rgb(255 255 255 / 0.2); }
+#hints { left: 40px; right: 40px; bottom: 22px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#home .fade { transition: opacity 0.4s ease-out; }
+#home.dim .fade { opacity: 0; }
+
+/* ── Cards (help, export): instant, they open many times a day ───── */
+#card {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30; min-width: 420px;
+  padding: 22px 26px; background: rgb(9 10 12); border: 1px solid rgb(255 255 255 / 0.075); border-radius: 11px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.8); font-size: 13px; line-height: 26px;
+}
+#card h2 { margin: 0 0 10px; font-size: 13px; color: rgb(255 255 255 / 0.5); font-weight: 400; }
+#card dl { display: grid; grid-template-columns: max-content 1fr; gap: 0 28px; margin: 0; }
+#card dt { color: var(--lamp-hi); }
+#card dd { margin: 0; color: rgb(230 232 237 / 0.8); }
+
+#mirror { position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: pre-wrap; overflow-wrap: break-word; font: 17px/34px var(--type); }
+
+@media (prefers-reduced-motion: reduce) {
+  #page, #dark, #beam, #lamp, #hbeam, #hlamp, .shelf { transition: none !important; }
+}

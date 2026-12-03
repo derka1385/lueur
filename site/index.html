@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lueur — une machine à écrire de nuit pour Mac</title>
-<meta name="description" content="Lueur, une machine à écrire de nuit pour Mac : une lampe suit ta main et n'éclaire que la ligne que tu écris.">
+<title>Lueur — une machine à écrire de nuit pour Mac et Windows</title>
+<meta name="description" content="Lueur, une machine à écrire de nuit pour Mac et Windows : une lampe suit ta main et n'éclaire que la ligne que tu écris.">
 <meta property="og:title" content="Lueur">
-<meta property="og:description" content="Une machine à écrire de nuit pour Mac. Une seule ligne éclairée : celle que tu écris.">
+<meta property="og:description" content="Une machine à écrire de nuit pour Mac et Windows. Une seule ligne éclairée : celle que tu écris.">
 <meta property="og:image" content="https://derka1385.github.io/lueur/img/og.jpg">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="img/favicon.png">
@@ -42,14 +42,18 @@
     <div class="hero-copy">
       <div class="wrap">
         <h1>Une machine à écrire de nuit.</h1>
-        <p class="lead">Une petite lampe suit ta main et n'éclaire que la ligne que tu écris. Le reste du devoir attend dans le noir. Pour Mac, gratuite.</p>
+        <p class="lead">Une petite lampe suit ta main et n'éclaire que la ligne que tu écris. Le reste du devoir attend dans le noir. Pour Mac et Windows, gratuite.</p>
         <div class="ctas">
-          <a class="btn lamp" href="Lueur.zip" download>
+          <a class="btn lamp" href="Lueur.zip" download data-os="mac">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Télécharger pour macOS
           </a>
-          <a class="btn ghost" href="#manifeste">Comment ça marche</a>
+          <a class="btn ghost" href="https://github.com/derka1385/lueur/releases/download/windows-1.0/Lueur-Windows.zip" data-os="win">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Télécharger pour Windows
+          </a>
         </div>
+        <p class="also">Windows : sans l'IA pour l'instant, avec le correcteur de Windows. <a href="#manifeste">Comment ça marche</a></p>
       </div>
     </div>
     <p class="try">Clique sur la page et tape : la lampe te suit.</p>
@@ -151,13 +155,16 @@
     <div class="wrap">
       <div class="lampe" aria-hidden="true"><i></i><i></i><b></b></div>
       <h2 class="title" data-reveal>Écris ton prochain devoir dans le noir.</h2>
-      <p class="lead" data-reveal>Gratuite, sans compte, sans réseau. Pour macOS 15 et plus, Apple silicon et Intel.</p>
+      <p class="lead" data-reveal>Gratuite, sans compte, sans réseau. Pour macOS 15 et plus, et pour Windows 10 et 11.</p>
       <div class="ctas" data-reveal>
-        <a class="btn lamp" href="Lueur.zip" download>
+        <a class="btn lamp" href="Lueur.zip" download data-os="mac">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Télécharger Lueur
+          Télécharger pour macOS
         </a>
-        <a class="btn ghost" href="fonctions.html">Toutes les fonctions</a>
+        <a class="btn ghost" href="https://github.com/derka1385/lueur/releases/download/windows-1.0/Lueur-Windows.zip" data-os="win">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M3 14h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Télécharger pour Windows
+        </a>
       </div>
     </div>
   </section>
